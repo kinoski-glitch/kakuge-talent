@@ -367,7 +367,7 @@ function result(){card();$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&
  $('pmsg').textContent=!all?'7つすべて測ると報告できます。':m.o?'Xの投稿画面が開きます。内容を確かめてから投稿してください。':'今は測定値だけを報告できます。上の申告を入力すると、結果コードも付けられます。';
  $('copy').disabled=!all;if(all)$('xp').href='https://x.com/intent/post?text='+encodeURIComponent(post());$('xp').hidden=!all;join()}
 /* 調査への送信。APIは集計サーバー(worker/)の住所で、空なら送信の画面を出さない。押したときだけ送る */
-const API='';
+const API='https://tokage.kinoski.workers.dev';
 const call=async(path,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(API+path,{...o,signal:c.signal});return{s:r.status,b:await r.json()}}catch(e){return{s:0,b:{}}}finally{clearTimeout(t)}};
 const WHY={0:'通信できませんでした。電波を確かめて、もう一度押してください。',400:'送れない内容が含まれています。申告の入力を確かめてください。',403:'この番号は別の端末で使われています。作者に知らせてください。',429:'混み合っています。1分ほど待ってから、もう一度押してください。'};
 $('join').hidden=$('adm').hidden=!API;
