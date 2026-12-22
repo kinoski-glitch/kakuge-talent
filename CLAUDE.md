@@ -6,6 +6,7 @@
 
 ## 現状
 - `index.html` 1ファイルで完結(ビルド不要、依存はGoogle Fontsのみ)。HTTPサーバーなしでも開ける。
+- `ogp.png`(1200×630)は、Xなどでリンクを貼ったときに出る画像。アプリ本体では使わない。Xは画像をしばらく覚えているので、差し替えるときはファイル名を変える。
 - データは端末のlocalStorage(キー `kgt1`)に保存。サーバーなし。
 - 公開先: https://kinoski-glitch.github.io/kakuge-talent/ (GitHub Pages、`main`のルート)。
 - 参加者は結果コード(`KG6-`)を投稿し、集計者が「相関」タブに貼る方式。
