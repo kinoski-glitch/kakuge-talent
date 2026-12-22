@@ -124,7 +124,7 @@ const T=[
 {id:'react',n:'反応',lo:420,hi:180,dir:-1,f:F,btn:['押す'],how:["頭の上に「YOU」と出る、赤いほうがあなたです。","青い相手が、赤く光って突っ込んできたら、すぐに押してください。", "光る前に押すと、やり直しになります。", "最初の2回は練習、本番は8回です。"],hyp:'単純な反応の速さ。差がつくとしても入口までで、上位帯では効かないかもしれません。',run:tReact},
 {id:'confirm',n:'ヒット確認',lo:620,hi:280,dir:-1,f:F,btn:['攻撃'],how:["ボタンを押すと、あなたが攻撃します。好きなときに押してください。", "攻撃が当たって、相手がのけぞったら、すぐにもう一度押して追撃してください。", "ガードされたら、もう押さずに我慢してください。結果が出る前の連打は、やり直しになります。", "最初の3回は練習、本番は16回です。"],hyp:'攻撃の結果を見てから、続けるか止めるかを決める力。値は正確さで割った、追撃までの時間です。',run:tConfirm},
 {id:'split',n:'意識配分',lo:1000,hi:400,dir:-1,f:F,btn:['ガード','下段ガード','対空'],keys:[['ArrowLeft','KeyA'],['ArrowDown','KeyS'],['ArrowRight','KeyD']],kl:['← A','↓ S','→ D'],how:["相手が3種類の行動をします。見えたらすぐに、合うボタンを押してください。早いほど、間違えないほど、良い結果になります。","飛んできたら、右の「対空」。足元に滑り込んできたら、真ん中の「下段ガード」です。", "たまに、赤く光る突進が来ます。そのときは、左の「ガード」です。", "最初の4回は練習、本番は20回です。"],hyp:'複数の行動に備えながら、まれな突進にも対応する力。値は、突進とそれ以外への反応時間の平均を、正確さで割ったものです。',run:tSplit},
-{id:'timing',n:'目押し',lo:80,hi:12,dir:-1,f:v=>`ばらつき ${v.toFixed(1)}ms`,btn:['押す'],how:["黒い線が、右へ動いていきます。", "赤いマスの真ん中に重なる瞬間に、押してください。", "線の速さは毎回変わります。最初の2回は練習、本番は10回です。"],hyp:'同じタイミングで押し続ける安定性。ばらつきを見るので、機器の一定の遅れは影響しません。押した位置は、画面の遅れの目安として30ミリ秒を引いて表示します。',run:tTiming},
+{id:'timing',n:'目押し',lo:80,hi:12,dir:-1,f:v=>`ばらつき ${v.toFixed(1)}ms`,btn:['押す'],how:["黒い線が、右へ動いていきます。", "赤いマスの真ん中に重なる瞬間に、押してください。", "線の速さは毎回変わります。最初の2回は練習、本番は10回です。"],hyp:'同じタイミングで押し続ける安定性。ばらつきを見るので、機器の一定の遅れは影響しません。',run:tTiming},
 {id:'range',n:'間合い',lo:20,hi:2,dir:-1,f:v=>`誤差 ${v.toFixed(1)}%`,btn:['届く','届かない'],keys:[['KeyY'],['KeyN']],kl:['Y','N'],how:["最初に、蹴りの長さが出ます。よく見て覚えてください。", "次に柱が立ちます。その蹴りが柱に届くかどうかを答えてください。", "制限時間は0.7秒です。遅れると不正解になるので、迷ったら直感で押してください。全部で16回です。"],hyp:'距離を一瞬で見切る力。技の長さの何%まで見分けられるかです。',run:tRange},
 {id:'read',n:'読み',lo:-10,hi:50,dir:1,f:v=>`${v.toFixed(0)}点`,btn:['グー','チョキ','パー'],how:["相手とじゃんけんを36回します。相手の手には癖があり、必ず癖どおりに出します。見抜いて、できるだけ多く勝ってください。", "真ん中に、最近の5回が並びます。上が相手、下があなたの手で、右ほど新しい手です。", "癖は途中で変わります。変わるときは、画面と音で知らせるので、別の癖を探してください。"],hyp:'相手の癖を見つけ、変化に合わせ直す力。じゃんけんで測ります。でたらめに押すと平均0点、癖を早く見抜くほど高くなります。',run:tRead},
 {id:'learn',n:'初見対応',lo:25,hi:90,dir:1,f:v=>`正解 ${v.toFixed(0)}%`,btn:['1','2','3','4'],how:["見たことのない記号が5種類出ます。記号ごとに、正しいボタンが1から4のどれかに決まっています。", "最初は勘で押してください。押したあとに、正しい番号が出ます。", "同じ記号が何度も出るので、番号を覚えて、正解を増やしてください。全部で30回です。"],hyp:'新しい対応を覚える速さ。「伸びる速さ」に最も近い項目です。',run:tLearn}];
@@ -142,13 +142,16 @@ if(st.v!=6){st.res={};st.x={};st.codes=[];st.v=6}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};save();
 
 /* ステージ */
-const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,S=1,scene=null,on=null,wt=null,dead=false,running=false,you=false,cur=0,last=0,dts=[];
-const size=()=>{const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;S=H/190;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,S=1,scene=null,on=null,wt=null,dead=false,running=false,you=false,drawn=null,dirty=true,cur=0,last=0,dts=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;S=H/190;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);dirty=true};
+document.fonts?.addEventListener('loadingdone',()=>dirty=true);
+/* 動く場面だけ毎コマ描く。止まった場面は1回だけ描き、画面の更新を軽くする */
+const moving=f=>(f.mv=true,f);
 const rz=new ResizeObserver(size);rz.observe(cv);
 const STOP={};
 function loop(t){requestAnimationFrame(loop);if(last&&t-last<200){dts.push(t-last);if(dts.length>90)dts.shift()}last=t;if(!W||!scene||document.hidden)return;
  if(dead){const o=on,w=wt;on=wt=null;o&&o.no(STOP);w&&w.no(STOP);return}
- scene(t);if(on){const o=on;on=null;o.ok(t)}
+ if(scene!==drawn||dirty||scene.mv){const f=scene;dirty=false;f(t);drawn=f}if(on){const o=on;on=null;o.ok(t)}
  if(wt&&t>=wt.until){const w=wt;wt=null;w.ok(null)}}
 requestAnimationFrame(loop);
 const show=f=>new Promise((ok,no)=>{scene=f;on={ok,no}}),press=until=>new Promise((ok,no)=>{wt={ok,no,until}});
@@ -196,22 +199,21 @@ async function tConfirm(){const seq=[1,0,1,...shuf([...Array(10).fill(1),...Arra
 
 async function tSplit(){const seq=[2,1,0,2],main=shuf([...Array(7).fill(1),...Array(7).fill(2)]),slots=new Set();for(let b=0;b<6;b++)slots.add(1+b*3+(Math.random()*3|0));for(let i=0;i<20;i++)seq.push(slots.has(i)?0:main.pop());
  const a=[[],[],[]];let miss=0,bad=0;const LIMIT=1000;for(let i=0;i<seq.length;i++){const k=seq[i],pr=you=i<4,u=Math.min(W*.34,110*S),me=W/2-u,op=W/2+u;const t1=await show(()=>{room();man(me,1,'idle',C.me);man(op,-1,'idle',C.op);say(pr?'練習':`${i-3} / 20`)});if(await press(t1+rnd(700,1600))){se('ng');await show(idle('早すぎます','相手が動いてから押してください'));await pause(900);i--;continue}
- let tj=null,fz=null,won=false;const sc=m=>t=>{tj??=t;room();man(me,1,'idle',C.me);const q=Math.min(1,.15+Math.max(0,(fz??t)-tj)/1200);
- if(k==0){const x=op+(me+72*S-op)*Math.min(1,.1+Math.max(0,(fz??t)-tj)/650);burst(x-20*S,H*.44,60*S,C.red);man(x,-1,'rush',C.ink)}else{const x=op+(me+(k==2?46:64)*S-op)*q,y=H*.84-(k==2?Math.sin(Math.PI*q)*32*S:0);man(x,-1,k==2?'jump':'low',C.op,{y,s:k==2?.85:1});if(won)burst(x-20*S,y-(k==2?50:26)*S,18*S,C.fx,8)}say(m)};
+ let tj=null,fz=null,won=false;const sc=m=>moving(t=>{tj??=t;room();man(me,1,'idle',C.me);const q=Math.min(1,.15+Math.max(0,(fz??t)-tj)/1200);
+ if(k==0){const x=op+(me+72*S-op)*Math.min(1,.1+Math.max(0,(fz??t)-tj)/650);burst(x-20*S,H*.44,60*S,C.red);man(x,-1,'rush',C.ink)}else{const x=op+(me+(k==2?46:64)*S-op)*q,y=H*.84-(k==2?Math.sin(Math.PI*q)*32*S:0);man(x,-1,k==2?'jump':'low',C.op,{y,s:k==2?.85:1});if(won)burst(x-20*S,y-(k==2?50:26)*S,18*S,C.fx,8)}say(m)});
  const t0=await show(sc()),r=await press(t0+LIMIT),d=r?r.t-t0:LIMIT,good=!!r&&r.k==k&&d>=100;fz=t0+d;won=good;if(!pr){if(good)a[k].push(d);else r?bad++:miss++}se(good?(k==1?'guard':'hit'):'ng');await show(sc(good?F(d):r?(d<100?'早すぎます':`違います。「${T[2].btn[k]}」でした`):`遅い。「${T[2].btn[k]}」でした`));await pause(good?500:1000)}
  const m=[...a[1],...a[2]],n=a[0].length,acc=(m.length/14+n/6)/2;return{v:n&&m.length?Math.min(3000,(med(m)+med(a[0]))/2/acc):3000,x:`${n&&m.length?`実際の反応 突進${F(med(a[0]))}、それ以外${F(med(m))}。`:''}突進 ${n}/6回、それ以外 ${m.length}/14回に正解(押し間違い${bad}、時間切れ${miss})`}}
 
-/* SEE: 画面に見えるまでの遅れの目安。押した位置の表示だけに使う。得点はばらつきなので影響しない */
-const SEE=30;
 /* 線は、描画の混み具合に左右されないようCSSの移動(Web Animations)で動かす。動く幅は、広い画面でも560pxまで */
-async function tTiming(){const e=[],bar=$('bar'),sp=[670,670,...shuf([520,520,520,670,670,670,670,820,820,820])];let an=null;
+async function tTiming(){/* 得点は押した時刻のばらつき。画面の線と「早い/遅い」は、見えていた位置(最後に描いたコマ)に合わせる */
+ const e=[],vis=[],bar=$('bar'),sp=[670,670,...shuf([520,520,520,670,670,670,670,820,820,820])];let an=null;
  try{for(let i=0;i<sp.length;i++){const pr=you=i<2,d=sp[i],n=20,k=15,w=Math.min(W,560),x0=(W-w)/2+w*.06,cw=w*.88/n,y=H*.52,h=Math.min(cw*1.5,H*.2),tx=x0+(k+.5)*cw,at=q=>`translateX(${x0+(tx-x0)*q/d-2.5}px)`,no=pr?'練習':`${i-1} / 10`;let done=false;
  const sc=m=>()=>{room();man(W/2-w*.22,1,done?'rush':'idle',C.me);g.fillStyle='rgba(239,230,223,.8)';g.fillRect(0,y-h*.6,W,h*2.2);for(let j=0;j<n;j++){g.fillStyle=j==k?C.red:'#b9a69b';g.fillRect(x0+j*cw+1.5,y,cw-3,h)}say(m)};
  an?.cancel();bar.style.top=y-h*.35+'px';bar.style.height=h*1.7+'px';bar.style.transform=at(0);bar.hidden=false;await show(sc(no));await pause(rnd(500,1000));
  const t0=await show(t=>{scene=sc(no);scene(t);an=bar.animate([{transform:at(0)},{transform:at(d+300)}],{duration:d+300,easing:'linear',fill:'forwards'});an.startTime=t});
- const r=await press(t0+d+300),x=r?r.t-t0-d-SEE:null;done=true;bar.style.transform=at(r?Math.max(0,r.t-t0-SEE):d+300);an.cancel();if(!pr)e.push(x);se(x==null?'ng':Math.abs(x)<17?'hit':'tap');await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
+ const r=await press(t0+d+300),seen=r?Math.max(0,last-t0):d+300,x=r?seen-d:null;done=true;bar.style.transform=at(seen);an.cancel();if(!pr){e.push(r?r.t-t0-d:null);vis.push(x)}se(x==null?'ng':Math.abs(x)<17?'hit':'tap');await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
  }finally{an?.cancel();bar.hidden=true}
- const v=e.map(x=>x==null?300:Math.max(-300,x)),m=mean(v);if(v.filter(x=>Math.abs(x)>=300).length>2)return{v:300,x:'大きく外れた回が多く、測定できていません'};return{v:Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)),x:`平均 ${Math.abs(m).toFixed(0)}ms ${m<0?'早い':'遅い'}`}}
+ const v=e.map(x=>x==null?300:Math.max(-300,x)),m=mean(v);if(v.filter(x=>Math.abs(x)>=300).length>2)return{v:300,x:'大きく外れた回が多く、測定できていません'};return{v:Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)),x:(q=>`平均 ${Math.abs(q).toFixed(0)}ms ${q<0?'早い':'遅い'}`)(mean(vis.filter(q=>q!=null)))}}
 
 async function tRange(){let d=.2,run=0,late=0;const log=[],R=()=>Math.min(W*.36,84*S);
  const sc=(x,gap,kick,m,s)=>()=>{room(false);const y=H*.84,hy=y-54*S;man(x,1,'idle',C.me);if(kick){g.lineCap='butt';g.strokeStyle=C.me;g.lineWidth=14*S;g.beginPath();g.moveTo(x,hy);g.lineTo(x+R(),hy);g.stroke();g.fillStyle='#fff';g.fillRect(x+R()-12*S,hy-7*S,12*S,14*S)}if(gap!=null){g.fillStyle=C.op;g.fillRect(x+gap,y-120*S,26*S,120*S);g.fillStyle='#fff';g.fillRect(x+gap,y-70*S,26*S,8*S)}say(m,s)};
@@ -224,7 +226,7 @@ function hand(k,x,y,c,win,z){if(z){g.save();g.translate(x,y);g.scale(z,z);hand(k
 async function tRead(){let score=0,bi=0,bn=0,ws=0,fav=pick([0,1,2]),cp=pick([0,1,2]),pl=pick([0,1,2]);const N=T[5].btn,n=[0,0,0],hab=[],past=[],u=()=>Math.min(W*.33,125*S);while(hab.length<15){let o;do o=shuf([0,1,2]);while(o[0]==hab.at(-1));hab.push(...o)}
  const ask=(m,s)=>()=>{room();man(W/2-u(),1,'idle',C.me);man(W/2+u(),-1,'idle',C.op);past.slice(-5).forEach(([a,o],j,q)=>{const x=W/2+(j-(q.length-1)/2)*27*S;hand(o,x,H*.44,C.op,false,.4);hand(a,x,H*.62,C.me,false,.4)});say(m,s)};
  for(let i=0;i<36;i++){you=i<2;/* hab: 0=同じ手 1=順番 2=あなたの手に勝つ手。3つを1組として順番を混ぜ、同じ種類は続けない。相手が3連敗するか、12回で交代する */
- if(bn>=12||ws>=3){bi++;bn=ws=0;fav=pick([0,1,2].filter(x=>x!=fav));past.length=0;se('change');let t1;await show(t=>{t1??=t;room();const e=Math.min(1,.2+(t-t1)/250);burst(W/2+u(),H*.5,95*S*e,C.fx,14);man(W/2-u(),1,'idle',C.me);man(W/2+u(),-1,'grab',C.op);say('癖が変わった!','別の癖を探そう')});await pause(1700)}
+ if(bn>=12||ws>=3){bi++;bn=ws=0;fav=pick([0,1,2].filter(x=>x!=fav));past.length=0;se('change');let t1;await show(moving(t=>{t1??=t;room();const e=Math.min(1,.2+(t-t1)/250);burst(W/2+u(),H*.5,95*S*e,C.fx,14);man(W/2-u(),1,'idle',C.me);man(W/2+u(),-1,'grab',C.op);say('癖が変わった!','別の癖を探そう')}));await pause(1700)}
  const h=hab[bi],want=h==0?fav:h==1?(cp+1)%3:(pl+2)%3,c=want;
  const t0=await show(ask(`${i+1} / 36`,`相手の癖は? 合計 ${score}`));let r=null;while(!r){r=await press(t0+20000);if(!r)await show(ask('選んでください',`合計 ${score}`))}
  const w=r.k==c?0:(r.k+1)%3==c?1:-1;score+=w;n[1-w]++;bn++;ws=w>0?ws+1:0;pl=r.k;cp=c;past.push([pl,c]);se(w>0?'hit':w<0?'ng':'draw');
