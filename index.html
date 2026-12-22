@@ -232,13 +232,15 @@ async function tLearn(){const map=shuf([0,1,2,3,pick([0,1,2,3])]),bl=[];let ok=0
 
 /* 入力 */
 const KM={1:[['Space','KeyF','KeyJ','Enter']],2:[['KeyF','ArrowLeft'],['KeyJ','ArrowRight']],3:[['KeyF','ArrowLeft'],['Space','ArrowDown'],['KeyJ','ArrowRight']],4:[['KeyD','Digit1'],['KeyF','Digit2'],['KeyJ','Digit3'],['KeyK','Digit4']]},KL={1:['スペース'],2:['F','J'],3:['F','スペース','J'],4:['D','F','J','K']};
-/* 操作の設定: 方向3つとボタン4つを、実際の入力で登録する。st.ctl=機器の種類、st.bind=割り当て
+/* 操作の設定: 方向3つと弱中強のパンチ、キックを、実際の入力で登録する。st.ctl=機器の種類、st.bind=割り当て
    割り当ての形: ['k',キー] ['b',ボタン番号] ['a',軸,向き,無入力の値] ['h',軸,値(十字キーが1つの軸で届く機種)] */
-const LOG=[['L','左'],['D','下'],['R','右'],['1','ボタン1'],['2','ボタン2'],['3','ボタン3'],['4','ボタン4']],CTL={0:'キーボード',3:'パッド',4:'アケコン(レバー)',5:'レバーレス'};
-const act=id=>{const t=T[cur],n=t.btn.length,d='LDR'.indexOf(id);return t.id=='split'?d:d>=0?-1:n==1?0:+id<=n?+id-1:-1};
+const LOG=[['L','左'],['D','下'],['R','右'],['LP','弱パンチ'],['MP','中パンチ'],['HP','強パンチ'],['LK','弱キック'],['MK','中キック'],['HK','強キック']],CTL={0:'キーボード',3:'パッド',4:'アケコン(レバー)',5:'レバーレス'};
+/* 測定ごとの割り当て: ボタンの順に、使う入力の一覧と表示名 */
+const P3=['LP','MP','HP'],K3=['LK','MK','HK'],ANY=[[[...P3,...K3],'どのボタンでも']],USE={react:ANY,timing:ANY,confirm:[[P3,'パンチ']],split:[[['L'],'左'],[['D'],'下'],[['R'],'右']],range:[[P3,'パンチ'],[K3,'キック']],read:[[['LP','LK'],'弱'],[['MP','MK'],'中'],[['HP','HK'],'強']],learn:[[['LP'],'弱P'],[['MP'],'中P'],[['LK'],'弱K'],[['MK'],'中K']]};
+const act=id=>USE[T[cur].id].findIndex(u=>u[0].includes(id));
 const own=c=>st.bind&&LOG.find(([id])=>st.bind[id][0]=='k'&&st.bind[id][1]==c)?.[0];
 const keyName=c=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'スペース'})[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','テンキー');
-const ctlLabel=i=>{const t=T[cur],n=t.btn.length;if(!st.bind)return(t.kl||KL[n])[i]+'キー';const id=t.id=='split'?'LDR'[i]:String(i+1),v=st.bind[id];return v[0]=='k'?keyName(v[1])+'キー':LOG.find(l=>l[0]==id)[1]};
+const ctlLabel=i=>{const t=T[cur];if(!st.bind)return(t.kl||KL[t.btn.length])[i]+'キー';const[ids,n]=USE[t.id][i];return st.ctl||ids.length>3?n:`${n}(${ids.map(d=>keyName(st.bind[d][1])).join('・')})`};
 const pads0=()=>{try{return[...navigator.getGamepads()].filter(p=>p&&p.connected)}catch(e){return[]}};
 const down=(p,v)=>v[0]=='b'?!!p.buttons[v[1]]?.pressed:v[0]=='a'?(p.axes[v[1]]-v[3])*v[2]>.5:v[0]=='h'&&Math.abs(p.axes[v[1]]-v[2])<.1;
 let cfg=null,held={};
@@ -258,7 +260,7 @@ function take(v){const c=cfg,same=x=>x[0]==v[0]&&x[1]==v[1]&&(v[0]=='a'?x[2]==v[
 function ask(next){hush();cfg=null;const go=typeof next=='function'?next:()=>panel();$('panel').innerHTML=`<h2>何で操作しますか?</h2><p>あとから「操作の設定」で変えられます。</p><div class="row"><button class="go" data-c="d">キーボード(標準のキー)</button><button data-c="5">レバーレス</button><button data-c="4">アケコン(レバー)</button><button data-c="3">パッド</button><button data-c="0">キーボードのキーを変える</button></div><p class="sub" style="margin-top:8px">タッチやマウスでの操作は、どれを選んでも使えます。</p>`;
  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c=='d'){st.ctl=0;delete st.bind;delete st.pid;save();go();return}cfg={ctl:+b.dataset.c,i:0,bind:{},rest:{},key:'',go};b.blur();cfgView()})}
 function cfgView(msg){const c=cfg,need=c.ctl&&!c.pid,done=c.i>=LOG.length,nx=LOG[c.i]?.[1],had=Object.keys(st.res).length&&(st.ctl||0)!=c.ctl;
- $('panel').innerHTML=`<h2>${need?'攻撃ボタンをどれか押してください':done?'登録できました':`「${nx}」を押してください`}</h2><p role="status">${msg||(need?`${CTL[c.ctl]}をつないでから、押してください。反応しないときは、一度つなぎ直してください。`:done?'押すと光ります。違っていたら、やり直してください。':c.i<3?'方向は「意識配分」で使います。':'よく使う攻撃ボタンを、押しやすい順に4つ登録します。')}</p>${need?'':`<ol id="cfg">${LOG.map(([id,n],i)=>`<li class="${!done&&i==c.i?'on':''}">${n}${c.bind[id]?.[0]=='k'?':'+keyName(c.bind[id][1]):c.bind[id]?' ✓':''}</li>`).join('')}</ol>`}${done&&had?'<p>前に別の機器で測った値が残っています。混ざらないように、「結果」の画面の「全部測り直す」で最初から測るのがおすすめです。</p>':''}<div class="row">${done?'<button class="go" id="cok">この設定で使う</button>':''}${c.i?'<button id="cre">登録をやり直す</button>':''}<button id="cno">やめる</button></div>`;
+ $('panel').innerHTML=`<h2>${need?'攻撃ボタンをどれか押してください':done?'登録できました':`「${nx}」を押してください`}</h2><p role="status">${msg||(need?`${CTL[c.ctl]}をつないでから、押してください。反応しないときは、一度つなぎ直してください。`:done?'押すと光ります。違っていたら、やり直してください。':c.i<3?'方向は「意識配分」で使います。':'普段の対戦と同じ配置で登録してください。モダン操作の人は、好きな6つのボタンで大丈夫です。')}</p>${need?'':`<ol id="cfg">${LOG.map(([id,n],i)=>`<li class="${!done&&i==c.i?'on':''}">${n}${c.bind[id]?.[0]=='k'?':'+keyName(c.bind[id][1]):c.bind[id]?' ✓':''}</li>`).join('')}</ol>`}${done&&had?'<p>前に別の機器で測った値が残っています。混ざらないように、「結果」の画面の「全部測り直す」で最初から測るのがおすすめです。</p>':''}<div class="row">${done?'<button class="go" id="cok">この設定で使う</button>':''}${c.i?'<button id="cre">登録をやり直す</button>':''}<button id="cno">やめる</button></div>`;
  if(done)$('cok').onclick=()=>{st.ctl=c.ctl;st.bind=c.bind;st.pid=c.pid;cfg=null;save();c.go()};if($('cre'))$('cre').onclick=e=>{c.i=0;c.bind={};c.wait=true;e.target.blur();cfgView()};$('cno').onclick=()=>{cfg=null;panel()}}
 $('ctlb').onclick=()=>{if(!running){ask();$('panel').scrollIntoView({block:'nearest'})}};
 addEventListener('keydown',e=>{if(cfg&&!cfg.ctl){if(cfg.i>=LOG.length){const j=LOG.findIndex(([id])=>cfg.bind[id][1]==e.code);$('cfg').children[j]?.classList.add('on');return}if(e.code=='Tab'||!e.code)return;e.preventDefault();if(e.code=='Escape'){cfg=null;panel();return}if(!e.repeat)take(['k',e.code]);return}
