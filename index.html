@@ -255,7 +255,7 @@ function result(){$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&st.form
  $('copy').disabled=!all;if(all)$('xp').href='https://x.com/intent/post?text='+encodeURIComponent(post());$('xp').hidden=!all}
 /* 投稿文: Xの上限は半角280字(全角は2字、URLは23字と数える) */
 const SITE='https://kinoski-glitch.github.io/kakuge-talent/';
-const post=()=>{const{o}=mine(),s=T.map(t=>t.n+' '+t.f(st.res[t.id]).replace(/\(.*\)|ばらつき |誤差 |正解 /g,''));return['TOKAGE(格ゲー才能測定)の結果',...s,...(o&&!st.nocode?[enc(o)]:[]),'#格ゲーTOKAGE',SITE].join('\n')};
+const post=()=>{const{o}=mine(),s=T.map(t=>t.n+' '+t.f(st.res[t.id]).replace(/\(.*\)|ばらつき |誤差 |正解 /g,''));return['TOKAGE(格ゲー才能測定)の結果',...s,...(o&&!st.nocode?[enc(o)]:[]),'#格ゲー才能測定',SITE].join('\n')};
 $('wc').onchange=()=>{st.nocode=!$('wc').checked;save();result()};
 $('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=T.findIndex(t=>t.id==b.dataset.re);panel();location.hash='measure';brief()};
 const cp=async(s,el,ok)=>{try{await navigator.clipboard.writeText(s);el.textContent=ok}catch(e){el.textContent='コピーできませんでした。文字を選択してコピーしてください。'}};
