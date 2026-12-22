@@ -28,6 +28,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 
 <style>
 #cv{display:block;width:100%;height:clamp(230px,44vw,400px);background:#efe6df;border-radius:6px;touch-action:none}
+#stage{position:relative;overflow:hidden;border-radius:6px}#bar{position:absolute;left:0;top:0;width:5px;background:#1d1412;pointer-events:none;will-change:transform}
 #pads{display:flex;gap:8px;margin-top:8px}#pads button{flex:1;min-height:76px;padding:6px 4px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--ink);color:var(--bg)}#pads small{display:block;font-weight:400;font-size:13px}
 #panel{margin-top:14px}#panel h2{margin-bottom:6px}.row{display:flex;gap:10px;flex-wrap:wrap}
 #say{margin:0 0 14px;padding:0;list-style:none;max-width:42em}#say li{padding:9px 12px;margin-bottom:6px;background:var(--soft);font-size:17px;line-height:1.55;border-radius:4px}#say li.on{background:var(--blue);color:light-dark(#fff,#10172b);font-weight:700}button:disabled{opacity:.55;cursor:default}
@@ -37,11 +38,12 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </style>
 <main>
 <section id="v-measure" class="band"><div class="in">
-<canvas id="cv" aria-label="測定ステージ"></canvas>
+<div id="stage"><canvas id="cv" aria-label="測定ステージ"></canvas><i id="bar" hidden></i></div>
 <div id="pads"></div>
 <div id="panel" aria-live="polite"></div>
 <ol id="list"></ol>
 <div class="row" style="margin-top:16px"><button id="ctlb" type="button">操作の設定</button><button id="sfx" type="button"></button></div>
+<p class="sub" id="fps" style="margin-top:8px"></p>
 </div></section>
 
 <style>
@@ -134,7 +136,7 @@ try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 if(st.v==2){/* KG3: 反応と間合い以外の内容が変わった */for(const k of ['confirm','split','timing','read','learn'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=3}
 if(st.v==3){/* KG4: 意識配分のキーと間合いの長さが変わった */for(const k of['split','range'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=4}
 if(st.v==4){/* KG5: 読みで癖の変わり目を知らせるようにした */for(const o of[st.res,st.x,st.h])if(o)delete o.read;st.codes=[];st.v=5}
-if(st.v==5){/* KG6: 読みの相手が必ず癖どおりに出すようにした */for(const o of[st.res,st.x,st.h])if(o)delete o.read;st.codes=[];st.v=6}
+if(st.v==5){/* KG6: 読みの癖の出し方、目押しの幅、意識配分の突進の動きを変えた */for(const k of['read','timing','split'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=6}
 if(st.v!=6){st.res={};st.x={};st.codes=[];st.v=6}
 /* 一時期だけ分けていたレバーレス(5)は、アケコン(4)にまとめる */if(st.ctl==5)st.ctl=4;if(st.dev==5)st.dev=4;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};save();
@@ -195,17 +197,20 @@ async function tConfirm(){const seq=[1,0,1,...shuf([...Array(10).fill(1),...Arra
 async function tSplit(){const seq=[2,1,0,2],main=shuf([...Array(7).fill(1),...Array(7).fill(2)]),slots=new Set();for(let b=0;b<6;b++)slots.add(1+b*3+(Math.random()*3|0));for(let i=0;i<20;i++)seq.push(slots.has(i)?0:main.pop());
  const a=[[],[],[]];let miss=0,bad=0;const LIMIT=1000;for(let i=0;i<seq.length;i++){const k=seq[i],pr=you=i<4,u=Math.min(W*.34,110*S),me=W/2-u,op=W/2+u;const t1=await show(()=>{room();man(me,1,'idle',C.me);man(op,-1,'idle',C.op);say(pr?'練習':`${i-3} / 20`)});if(await press(t1+rnd(700,1600))){se('ng');await show(idle('早すぎます','相手が動いてから押してください'));await pause(900);i--;continue}
  let tj=null,fz=null,won=false;const sc=m=>t=>{tj??=t;room();man(me,1,'idle',C.me);const q=Math.min(1,.15+Math.max(0,(fz??t)-tj)/1200);
- if(k==0){burst(me+52*S,H*.44,60*S,C.red);man(me+72*S,-1,'rush',C.ink)}else{const x=op+(me+(k==2?46:64)*S-op)*q,y=H*.84-(k==2?Math.sin(Math.PI*q)*32*S:0);man(x,-1,k==2?'jump':'low',C.op,{y,s:k==2?.85:1});if(won)burst(x-20*S,y-(k==2?50:26)*S,18*S,C.fx,8)}say(m)};
+ if(k==0){const x=op+(me+72*S-op)*Math.min(1,.1+Math.max(0,(fz??t)-tj)/650);burst(x-20*S,H*.44,60*S,C.red);man(x,-1,'rush',C.ink)}else{const x=op+(me+(k==2?46:64)*S-op)*q,y=H*.84-(k==2?Math.sin(Math.PI*q)*32*S:0);man(x,-1,k==2?'jump':'low',C.op,{y,s:k==2?.85:1});if(won)burst(x-20*S,y-(k==2?50:26)*S,18*S,C.fx,8)}say(m)};
  const t0=await show(sc()),r=await press(t0+LIMIT),d=r?r.t-t0:LIMIT,good=!!r&&r.k==k&&d>=100;fz=t0+d;won=good;if(!pr){if(good)a[k].push(d);else r?bad++:miss++}se(good?(k==1?'guard':'hit'):'ng');await show(sc(good?F(d):r?(d<100?'早すぎます':`違います。「${T[2].btn[k]}」でした`):`遅い。「${T[2].btn[k]}」でした`));await pause(good?500:1000)}
  const m=[...a[1],...a[2]],n=a[0].length,acc=(m.length/14+n/6)/2;return{v:n&&m.length?Math.min(3000,(med(m)+med(a[0]))/2/acc):3000,x:`${n&&m.length?`実際の反応 突進${F(med(a[0]))}、それ以外${F(med(m))}。`:''}突進 ${n}/6回、それ以外 ${m.length}/14回に正解(押し間違い${bad}、時間切れ${miss})`}}
 
 /* SEE: 画面に見えるまでの遅れの目安。押した位置の表示だけに使う。得点はばらつきなので影響しない */
 const SEE=30;
-async function tTiming(){const e=[],sp=[670,670,...shuf([520,520,520,670,670,670,670,820,820,820])];
- for(let i=0;i<sp.length;i++){const pr=you=i<2,d=sp[i],n=20,k=15,x0=W*.06,cw=W*.88/n,y=H*.52,h=cw*1.5,tx=x0+(k+.5)*cw;let t0=0,stop=null;
- const sc=m=>t=>{room();man(W*.28,1,stop==null?'idle':'rush',C.me);g.fillStyle='rgba(239,230,223,.8)';g.fillRect(0,y-h*.6,W,h*2.2);for(let j=0;j<n;j++){g.fillStyle=j==k?C.red:'#b9a69b';g.fillRect(x0+j*cw+1.5,y,cw-3,h)}const q=stop??(t0?t-t0:0);g.fillStyle=C.ink;g.fillRect(x0+(tx-x0)*q/d-2.5,y-h*.35,5,h*1.7);say(m)};
- await show(sc(pr?'練習':`${i-1} / 10`));await pause(rnd(500,1000));t0=1e15;t0=await show(t=>{t0=t;sc(pr?'練習':`${i-1} / 10`)(t);scene=sc(pr?'練習':`${i-1} / 10`)});
- const r=await press(t0+d+300),x=r?r.t-t0-d-SEE:null;stop=r?r.t-t0-SEE:d+300;if(!pr)e.push(x);se(x==null?'ng':Math.abs(x)<17?'hit':'tap');await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
+/* 線は、描画の混み具合に左右されないようCSSの移動(Web Animations)で動かす。動く幅は、広い画面でも560pxまで */
+async function tTiming(){const e=[],bar=$('bar'),sp=[670,670,...shuf([520,520,520,670,670,670,670,820,820,820])];let an=null;
+ try{for(let i=0;i<sp.length;i++){const pr=you=i<2,d=sp[i],n=20,k=15,w=Math.min(W,560),x0=(W-w)/2+w*.06,cw=w*.88/n,y=H*.52,h=Math.min(cw*1.5,H*.2),tx=x0+(k+.5)*cw,at=q=>`translateX(${x0+(tx-x0)*q/d-2.5}px)`,no=pr?'練習':`${i-1} / 10`;let done=false;
+ const sc=m=>()=>{room();man(W/2-w*.22,1,done?'rush':'idle',C.me);g.fillStyle='rgba(239,230,223,.8)';g.fillRect(0,y-h*.6,W,h*2.2);for(let j=0;j<n;j++){g.fillStyle=j==k?C.red:'#b9a69b';g.fillRect(x0+j*cw+1.5,y,cw-3,h)}say(m)};
+ an?.cancel();bar.style.top=y-h*.35+'px';bar.style.height=h*1.7+'px';bar.style.transform=at(0);bar.hidden=false;await show(sc(no));await pause(rnd(500,1000));
+ const t0=await show(t=>{scene=sc(no);scene(t);an=bar.animate([{transform:at(0)},{transform:at(d+300)}],{duration:d+300,easing:'linear',fill:'forwards'});an.startTime=t});
+ const r=await press(t0+d+300),x=r?r.t-t0-d-SEE:null;done=true;bar.style.transform=at(r?Math.max(0,r.t-t0-SEE):d+300);an.cancel();if(!pr)e.push(x);se(x==null?'ng':Math.abs(x)<17?'hit':'tap');await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
+ }finally{an?.cancel();bar.hidden=true}
  const v=e.map(x=>x==null?300:Math.max(-300,x)),m=mean(v);if(v.filter(x=>Math.abs(x)>=300).length>2)return{v:300,x:'大きく外れた回が多く、測定できていません'};return{v:Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)),x:`平均 ${Math.abs(m).toFixed(0)}ms ${m<0?'早い':'遅い'}`}}
 
 async function tRange(){let d=.2,run=0,late=0;const log=[],R=()=>Math.min(W*.36,84*S);
@@ -288,6 +293,7 @@ function speak(){hush();const id=talk,li=[...document.querySelectorAll('#say li'
  try{const v=syn.getVoices().find(v=>/^ja/i.test(v.lang));us=[T[cur].n+'。',...T[cur].how].map((x,i)=>{const u=new SpeechSynthesisUtterance(YOMI.reduce((a,[k,v])=>a.replaceAll(k,v),x).replace(/(\d)回/g,'$1かい'));u.lang='ja-JP';if(v)u.voice=v;u.rate=1.08;u.onstart=()=>{if(id==talk){on=true;mark(i-1)}};u.onend=()=>{if(id==talk&&i==T[cur].how.length)mark(-1)};syn.speak(u);return u})}catch(e){}setTimeout(fail,2500)}
 function brief(){cfg=null;const t=T[cur],touch=matchMedia('(pointer:coarse)').matches;if(st.ctl==null&&!touch){ask(brief);return}$('panel').innerHTML=`<h2>${t.n}</h2><ul id="say">${t.how.map(x=>`<li>${x}</li>`).join('')}</ul>${touch&&!st.bind?'':`<p>操作:${t.btn.map((b,i)=>`${b}=${ctlLabel(i)}`).join('、')}</p>`}<div class="row"><button class="go" id="st" disabled>読んでから始める</button><button id="rep">もう一度聞く</button><button id="mu"></button></div><p class="sub" id="vm" role="status"></p>`;
  const b=$('st'),m=()=>{$('mu').textContent=st.mute?'音声を入れる':'音声を切る';$('rep').hidden=!!st.mute};m();b.onclick=start;$('rep').onclick=speak;$('mu').onclick=()=>{st.mute=!st.mute;save();m();speak()};setTimeout(()=>{b.disabled=false;b.textContent='始める'},4000);speak()}
+setInterval(()=>{if(running||document.hidden||dts.length<60)return;const a=[...dts].sort((x,y)=>x-y);$('fps').textContent=`画面の更新:毎秒約${Math.round(1000/med(a))}コマ、遅いときのコマ間隔 ${a[a.length*.95|0].toFixed(0)}ms`},2000);
 const live=()=>{const m=med(dts);return m>0?1000/m:60};
 async function start(e,force){hush();if(live()<50&&!force){$('panel').innerHTML=`<h2>画面の更新が遅くなっています</h2><p>今は毎秒約${Math.round(live())}コマです。スマホの低電力モードを切るか、PCで開いてください。このまま測ると値が悪く出やすく、相関の集計にも入りません。</p><div class="row"><button class="go" id="st">もう一度確認して始める</button><button id="fc2">このまま測る</button></div>`;$('st').onclick=start;$('fc2').onclick=()=>start(null,true);return}
 document.activeElement?.blur();running=true;dead=false;held={};panel();cv.scrollIntoView({block:'start'});let msg='';
