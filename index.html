@@ -124,7 +124,7 @@ const T=[
 {id:'split',n:'意識配分',lo:1000,hi:400,dir:-1,f:F,btn:['ガード','下段ガード','対空'],keys:[['ArrowLeft','KeyA'],['ArrowDown','KeyS'],['ArrowRight','KeyD']],kl:['← A','↓ S','→ D'],how:["相手が3種類の行動をします。見えたらすぐに、合うボタンを押してください。早いほど、間違えないほど、良い結果になります。","飛んできたら、右の「対空」。足元に滑り込んできたら、真ん中の「下段ガード」です。", "たまに、赤く光る突進が来ます。そのときは、左の「ガード」です。", "最初の4回は練習、本番は20回です。"],hyp:'複数の行動に備えながら、まれな突進にも対応する力。値は、突進とそれ以外への反応時間の平均を、正確さで割ったものです。',run:tSplit},
 {id:'timing',n:'目押し',lo:80,hi:12,dir:-1,f:v=>`ばらつき ${v.toFixed(1)}ms`,btn:['押す'],how:["黒い線が、右へ動いていきます。", "赤いマスの真ん中に重なる瞬間に、押してください。", "線の速さは毎回変わります。最初の2回は練習、本番は10回です。"],hyp:'同じタイミングで押し続ける安定性。ばらつきを見るので、機器の一定の遅れは影響しません。押した位置は、画面の遅れの目安として30ミリ秒を引いて表示します。',run:tTiming},
 {id:'range',n:'間合い',lo:20,hi:2,dir:-1,f:v=>`誤差 ${v.toFixed(1)}%`,btn:['届く','届かない'],keys:[['KeyY'],['KeyN']],kl:['Y','N'],how:["最初に、蹴りの長さが出ます。よく見て覚えてください。", "次に柱が立ちます。その蹴りが柱に届くかどうかを答えてください。", "制限時間は0.7秒です。遅れると不正解になるので、迷ったら直感で押してください。全部で16回です。"],hyp:'距離を一瞬で見切る力。技の長さの何%まで見分けられるかです。',run:tRange},
-{id:'read',n:'読み',lo:-10,hi:80,dir:1,f:v=>`${v.toFixed(0)}点`,btn:['グー','チョキ','パー'],how:["相手とじゃんけんを36回します。相手の癖を見抜いて、できるだけ多く勝ってください。", "癖は3種類あります。同じ手ばかり出す。3つの手を決まった順番で出す。あなたが直前に出した手に、勝つ手を出す。このどれかで、相手は必ず癖どおりに出します。", "真ん中に、最近の5回が並びます。上が相手、下があなたの手で、右ほど新しい手です。", "癖は途中で2回変わります。変わるときは、画面と音で知らせます。そのあとは、別の癖を探してください。"],hyp:'相手の癖を見つけ、変化に合わせ直す力。じゃんけんで測ります。でたらめに押すと平均0点、3種類の癖を早めに見抜くと約70点です。',run:tRead},
+{id:'read',n:'読み',lo:-10,hi:50,dir:1,f:v=>`${v.toFixed(0)}点`,btn:['グー','チョキ','パー'],how:["相手とじゃんけんを36回します。相手の手には癖があり、必ず癖どおりに出します。見抜いて、できるだけ多く勝ってください。", "真ん中に、最近の5回が並びます。上が相手、下があなたの手で、右ほど新しい手です。", "癖は途中で変わります。変わるときは、画面と音で知らせるので、別の癖を探してください。"],hyp:'相手の癖を見つけ、変化に合わせ直す力。じゃんけんで測ります。でたらめに押すと平均0点、癖を早く見抜くほど高くなります。',run:tRead},
 {id:'learn',n:'初見対応',lo:25,hi:90,dir:1,f:v=>`正解 ${v.toFixed(0)}%`,btn:['1','2','3','4'],how:["見たことのない記号が5種類出ます。記号ごとに、正しいボタンが1から4のどれかに決まっています。", "最初は勘で押してください。押したあとに、正しい番号が出ます。", "同じ記号が何度も出るので、番号を覚えて、正解を増やしてください。全部で30回です。"],hyp:'新しい対応を覚える速さ。「伸びる速さ」に最も近い項目です。',run:tLearn}];
 const RANK=['ルーキー','アイアン','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','マスター'],AGE=['19歳以下','20代','30代','40代','50歳以上'],CTRL=['クラシック','モダン','両方'],GRIT=['まったく違う','やや違う','どちらでもない','やや当てはまる','とても当てはまる'];
 
@@ -216,14 +216,15 @@ async function tRange(){let d=.2,run=0,late=0;const log=[],R=()=>Math.min(W*.36,
  return{v:Math.exp(mean(log.slice(-8).map(Math.log)))*100,x:`時間切れ ${late}回`}}
 
 function hand(k,x,y,c,win,z){if(z){g.save();g.translate(x,y);g.scale(z,z);hand(k,0,0,c,win);g.restore();return}g.fillStyle='#fff';g.beginPath();g.arc(x,y,31*S,0,7);g.fill();if(win){g.strokeStyle=C.red;g.lineWidth=5*S;g.stroke()}g.strokeStyle=g.fillStyle=c;g.lineCap='round';g.lineWidth=5.5*S;const f=k==0?[]:k==1?[-.35,.35]:[-1.15,-.5,-.12,.25,.62];f.forEach(a=>{g.beginPath();g.moveTo(x,y+7*S);g.lineTo(x+Math.sin(a)*27*S,y+7*S-Math.cos(a)*27*S);g.stroke()});g.beginPath();g.ellipse(x,y+(k?9:0)*S,(k?11:16)*S,(k?11:14)*S,0,0,7);g.fill();if(!k){g.strokeStyle='#fff';g.lineWidth=2*S;for(let i=-1;i<2;i++){g.beginPath();g.moveTo(x+i*7*S,y-10*S);g.lineTo(x+i*7*S,y);g.stroke()}}}
-async function tRead(){let score=0,cp=pick([0,1,2]),pl=pick([0,1,2]);const N=T[5].btn,ph=[0,0,0],hab=shuf([0,1,2]),fav=pick([0,1,2]),past=[],u=()=>Math.min(W*.33,125*S);
+async function tRead(){let score=0,bi=0,bn=0,ws=0,fav=pick([0,1,2]),cp=pick([0,1,2]),pl=pick([0,1,2]);const N=T[5].btn,n=[0,0,0],hab=[],past=[],u=()=>Math.min(W*.33,125*S);while(hab.length<15){let o;do o=shuf([0,1,2]);while(o[0]==hab.at(-1));hab.push(...o)}
  const ask=(m,s)=>()=>{room();man(W/2-u(),1,'idle',C.me);man(W/2+u(),-1,'idle',C.op);past.slice(-5).forEach(([a,o],j,q)=>{const x=W/2+(j-(q.length-1)/2)*27*S;hand(o,x,H*.44,C.op,false,.4);hand(a,x,H*.62,C.me,false,.4)});say(m,s)};
- for(let i=0;i<36;i++){you=i<2;const b=i/12|0;if(i&&i%12==0){past.length=0;se('change');let t1;await show(t=>{t1??=t;room();const e=Math.min(1,.2+(t-t1)/250);burst(W/2+u(),H*.5,95*S*e,C.fx,14);man(W/2-u(),1,'idle',C.me);man(W/2+u(),-1,'grab',C.op);say('癖が変わった!','別の癖を探そう')});await pause(1700)}
- const h=hab[b],want=h==0?fav:h==1?(cp+1)%3:(pl+2)%3,c=want;
- const t0=await show(ask(`${i+1} / 36`,`${b+1}つ目の癖 合計 ${score}`));let r=null;while(!r){r=await press(t0+20000);if(!r)await show(ask('選んでください',`合計 ${score}`))}
- const w=r.k==c?0:(r.k+1)%3==c?1:-1;score+=w;ph[b]+=w;pl=r.k;cp=c;past.push([pl,c]);se(w>0?'hit':w<0?'ng':'draw');
+ for(let i=0;i<36;i++){you=i<2;/* hab: 0=同じ手 1=順番 2=あなたの手に勝つ手。3つを1組として順番を混ぜ、同じ種類は続けない。相手が3連敗するか、12回で交代する */
+ if(bn>=12||ws>=3){bi++;bn=ws=0;fav=pick([0,1,2].filter(x=>x!=fav));past.length=0;se('change');let t1;await show(t=>{t1??=t;room();const e=Math.min(1,.2+(t-t1)/250);burst(W/2+u(),H*.5,95*S*e,C.fx,14);man(W/2-u(),1,'idle',C.me);man(W/2+u(),-1,'grab',C.op);say('癖が変わった!','別の癖を探そう')});await pause(1700)}
+ const h=hab[bi],want=h==0?fav:h==1?(cp+1)%3:(pl+2)%3,c=want;
+ const t0=await show(ask(`${i+1} / 36`,`相手の癖は? 合計 ${score}`));let r=null;while(!r){r=await press(t0+20000);if(!r)await show(ask('選んでください',`合計 ${score}`))}
+ const w=r.k==c?0:(r.k+1)%3==c?1:-1;score+=w;n[1-w]++;bn++;ws=w>0?ws+1:0;pl=r.k;cp=c;past.push([pl,c]);se(w>0?'hit':w<0?'ng':'draw');
  await show(()=>{room();man(W/2-u(),1,w<0?'hit':'idle',C.me);man(W/2+u(),-1,w>0?'hit':'idle',C.op);hand(pl,W/2-34*S,H*.56,C.me,w>0);hand(c,W/2+34*S,H*.56,C.op,w<0);say(w>0?'勝ち':w<0?'負け':'あいこ',`あなた ${N[pl]}、相手 ${N[c]}`)});await pause(850)}
- return{v:score/36*100,x:`癖ごとの得点 ${ph.map(p=>Math.round(p/12*100)).join('、')}`}}
+ return{v:score/36*100,x:`${n[0]}勝${n[2]}敗${n[1]}分け`}}
 
 function glyph(i,x,y,r){g.strokeStyle=g.fillStyle=C.ink;g.lineWidth=r*.2;g.lineCap=g.lineJoin='round';const L=(...p)=>{g.beginPath();p.forEach((a,j)=>g[j?'lineTo':'moveTo'](x+a[0]*r,y+a[1]*r));g.stroke()},O=(a,b,q)=>{g.beginPath();g.arc(x+a*r,y+b*r,q*r,0,7);g.stroke()};
  [()=>{O(0,0,.8);L([-.8,0],[.8,0])},()=>L([-.9,.7],[0,-.9],[.9,.7],[-.9,.7]),()=>{L([-.8,-.8],[.8,.8]);L([.8,-.8],[-.8,.8])},()=>L([-.9,.6],[-.4,-.6],[.1,.6],[.6,-.6],[.9,.4]),()=>{L([-.5,-.9],[-.5,.9]);L([.5,-.9],[.5,.9]);L([-.5,0],[.5,0])},()=>{O(-.4,0,.45);O(.4,0,.45)},()=>{L([0,-.95],[.8,0],[0,.95],[-.8,0],[0,-.95]);O(0,0,.12)},()=>{L([-.8,-.7],[.8,-.7],[-.8,.7],[.8,.7])}][i]()}
