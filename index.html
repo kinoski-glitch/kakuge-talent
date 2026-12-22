@@ -236,7 +236,7 @@ const KM={1:[['Space','KeyF','KeyJ','Enter']],2:[['KeyF','ArrowLeft'],['KeyJ','A
    割り当ての形: ['k',キー] ['b',ボタン番号] ['a',軸,向き,無入力の値] ['h',軸,値(十字キーが1つの軸で届く機種)] */
 const LOG=[['L','左'],['D','下'],['R','右'],['LP','弱パンチ'],['MP','中パンチ'],['HP','強パンチ'],['LK','弱キック'],['MK','中キック'],['HK','強キック']],CTL={0:'キーボード',3:'パッド',4:'アケコン(レバー)',5:'レバーレス'};
 /* 測定ごとの割り当て: ボタンの順に、使う入力の一覧と表示名 */
-const P3=['LP','MP','HP'],K3=['LK','MK','HK'],ANY=[[[...P3,...K3],'どのボタンでも']],USE={react:ANY,timing:ANY,confirm:[[P3,'パンチ']],split:[[['L'],'左'],[['D'],'下'],[['R'],'右']],range:[[P3,'パンチ'],[K3,'キック']],read:[[['LP','LK'],'弱'],[['MP','MK'],'中'],[['HP','HK'],'強']],learn:[[['LP'],'弱P'],[['MP'],'中P'],[['LK'],'弱K'],[['MK'],'中K']]};
+const P3=['LP','MP','HP'],K3=['LK','MK','HK'],ANY=[[[...P3,...K3],'どのボタンでも']],USE={react:ANY,timing:ANY,confirm:[[P3,'パンチ']],split:[[['L'],'左'],[['D'],'下'],[['R'],'右']],range:[[P3,'パンチ'],[K3,'キック']],read:[[['LP','LK'],'弱'],[['MP','MK'],'中'],[['HP','HK'],'強']],learn:[[['LK'],'弱K'],[['LP'],'弱P'],[['MP'],'中P'],[['HP'],'強P']]};
 const act=id=>USE[T[cur].id].findIndex(u=>u[0].includes(id));
 const own=c=>st.bind&&LOG.find(([id])=>st.bind[id][0]=='k'&&st.bind[id][1]==c)?.[0];
 const keyName=c=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'スペース'})[c]||c.replace(/^(Key|Digit)/,'').replace('Numpad','テンキー');
