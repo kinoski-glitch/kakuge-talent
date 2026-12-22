@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>格ゲー才能測定</title>
+<title>TOKAGE 格ゲー才能測定</title>
 <meta name="claude:search" content="格闘ゲームに関わる7つの能力(反応、ヒット確認、意識配分、目押し、間合い、読み、初見対応)をミニゲームで測り、スト6のランクやMRの自己申告と合わせて相関を調べるページ。各測定のやり方は音声と文字で説明する。結果コードを貼り付けて集計し、練習量の影響を除いた相関と散布図を見る。朱色の帯とトレーニングステージ風の画面。適性検査、反応速度テストの仲間。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
 <style>
@@ -15,15 +15,15 @@ button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.3;min-he
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,select,textarea{font-family:inherit;font-size:16px;line-height:1.4;width:100%;min-height:46px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
-.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
+a.go{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border-radius:4px;background:var(--red);color:#fff;text-decoration:none}.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0}header h1{font-size:clamp(30px,7vw,48px)}header p{margin:8px 0 16px}
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0}header h1{font-size:clamp(30px,7vw,48px)}header p{margin:8px 0 16px}header .full{font-weight:700;margin-bottom:0}
 nav{display:flex;gap:4px}nav a{flex:1;text-align:center;padding:12px 2px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;border-radius:4px 4px 0 0}
 nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </style>
-<header><div class="in"><h1>格ゲー才能測定</h1><p>7つの測定と腕前の申告から、何が強さと結びつくのかを調べます。説明を入れて約7分です。</p>
+<header><div class="in"><h1>TOKAGE</h1><p class="full">Test Of KAkuGE 格ゲー才能測定</p><p>7つの測定と腕前の申告から、何が強さと結びつくのかを調べます。説明を入れて約7分です。</p>
 <nav aria-label="画面"><a href="#measure">測る</a><a href="#result">結果</a><a href="#data">相関</a><a href="#about">才能とは</a></nav></div></header>
 
 <style>
@@ -46,11 +46,13 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f label{font-weight:700;font-size:14px}.f .w{grid-column:1/-1}
 .m{padding:10px 0;border-top:1px solid var(--line)}.m div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:700}.tr{height:12px;background:var(--soft);margin:6px 0}.tr i{display:block;height:100%;background:var(--red)}
+.m .sub{display:flex;justify-content:space-between;align-items:center;gap:10px}.m button{flex:none;font-size:14px;padding:4px 12px}
+.ck{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;max-width:42em}.ck input{flex:none;width:22px;min-height:22px;margin:2px 0 0}
 #code{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:4px;margin-bottom:12px}
 </style>
 <section id="v-result" class="band" hidden><div class="in two">
 <div><h2>あなたの測定値</h2><p class="sub" id="note"></p><div id="mine"></div></div>
-<div><h2>腕前の申告</h2><p class="sub">名前は不要です。入力はこの端末にだけ保存され、結果コードを自分で渡さない限り誰にも届きません。</p>
+<div><h2>腕前の申告</h2><p class="sub">名前は不要です。入力はこの端末にだけ保存され、自分で投稿したり、結果コードを渡したりしない限り、誰にも届きません。</p>
 <form class="f" id="form">
 <label>現在のランク<select id="rank"></select></label>
 <label id="mrw">MR(メインキャラ)<input id="mr" type="number" inputmode="numeric" min="1" max="4000"></label>
@@ -60,8 +62,11 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <label>操作タイプ<select id="ctrl"></select></label>
 <label class="w">負けが続いた日も、練習を続けるほうだ<select id="grit"></select></label>
 </form>
-<h3>結果コード</h3><p class="sub">上の申告内容、測定値、使った機器の種類、リフレッシュレートが入ります。誰でも読み取れるので、公開してよい場合だけ投稿してください。</p>
-<div id="code"></div><div class="row"><button class="go" id="copy">投稿文をコピー</button><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
+<h3>結果コード</h3><p class="sub">上の申告内容、測定値、使った機器の種類、リフレッシュレートが入ります。誰でも読み取れます。</p>
+<div id="code"></div>
+<h3>納得いったら報告</h3><p class="sub" id="pmsg"></p>
+<label class="ck" id="wcl"><input type="checkbox" id="wc"><span>結果コードを付けて調査に参加する(年代、プレイ時間、MRなども公開されます)</span></label>
+<div class="row"><a class="go" id="xp" target="_blank" rel="noopener">この結果をXで報告</a><button id="copy">投稿文をコピー</button><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
 </div></section>
 
 <style>
@@ -98,7 +103,7 @@ dl{margin:0}dt{font-weight:700;border-top:1px solid var(--line);padding-top:10px
 <div><h2>先行研究で分かっていること</h2>
 <p>格闘ゲーム上級者34人と非プレイヤー28人の比較では、単純反応が約238ミリ秒と298ミリ秒、押してはいけない場面での誤反応が約47%と64%でした。図形推理や空間の記憶には、はっきりした差がありません。著者は、こうした能力が熟達の主な決め手ではないと述べています。<a href="https://www.journalofexpertise.org/articles/volume6_issue4_and_volume7_issue1/JoE_6_4_7_1_Phillips_Green.pdf">Phillips と Green</a></p>
 <p>練習量で説明できる成績の差は、ある分析で14%、別の再分析では29%、補正後は61%です。計算方法で大きく変わるため、「才能派」も「努力派」も根拠を挙げられます。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6824411">再分析の論文</a></p></div>
-<div><h2>この調査の限界</h2><dl><dt>相関は原因を示さない</dt><dd>反応が速いから強いのか、強くなる過程で速くなったのかは区別できません。確かめるには、同じ人を数か月後にもう一度測り、MRの伸びを見る必要があります。</dd><dt>参加者が偏る</dt><dd>興味を持った人だけが集まります。マスターだけで比べると、全員に共通する能力の効果は小さく見えます。</dd><dt>機器で値が変わる</dt><dd>反応系の3項目には画面と入力の遅れが含まれます。機器をそろえて比べてください。</dd><dt>自己申告である</dt><dd>MRもコードも偽ることができます。</dd><dt>人数が要る</dt><dd>弱めの相関(0.3)を見つけるには、およそ130人が必要です。</dd></dl></div></div>
+<div><h2>この調査の限界</h2><dl><dt>相関は原因を示さない</dt><dd>反応が速いから強いのか、強くなる過程で速くなったのかは区別できません。確かめるには、同じ人を数か月後にもう一度測り、MRの伸びを見る必要があります。</dd><dt>参加者が偏る</dt><dd>興味を持った人だけが集まります。マスターだけで比べると、全員に共通する能力の効果は小さく見えます。</dd><dt>機器で値が変わる</dt><dd>反応系の3項目には画面と入力の遅れが含まれます。機器をそろえて比べてください。</dd><dt>納得するまで測り直せる</dt><dd>良かった回だけが報告されやすく、慣れの影響も入るため、値は実際より良いほうに偏ります。</dd><dt>自己申告である</dt><dd>MRもコードも偽ることができます。</dd><dt>人数が要る</dt><dd>弱めの相関(0.3)を見つけるには、およそ130人が必要です。</dd></dl></div></div>
 <p class="sub" style="margin-top:20px">個人制作の非公式な調査です。医学的、心理学的な診断ではありません。</p>
 </div></section>
 </main>
@@ -215,8 +220,8 @@ function pads(){const b=T[cur].btn;$('pads').innerHTML=running?b.map((l,i)=>`<bu
 function list(){$('list').innerHTML=T.map((t,i)=>`<li><button data-i="${i}" ${i==cur?'aria-current="true"':''} ${running?'disabled':''}><span>${t.n}</span><span>${t.id in st.res?t.f(st.res[t.id]):'未測定'}</span></button></li>`).join('')}
 function panel(msg){const t=T[cur],done=t.id in st.res,nx=T.findIndex(x=>!(x.id in st.res));pads();list();
  if(running){$('panel').innerHTML='<button id="stop">中断する</button>';$('stop').onclick=()=>dead=true;return}
- $('panel').innerHTML=`<h2>${t.n}${done?':'+t.f(st.res[t.id]):''}</h2><p>${msg||(done?esc(st.x[t.id]||''):'最初に音声と文字で、やり方を説明します。')}</p><div class="row">${done?(nx>=0?`<button class="go" id="nx">次へ:${T[nx].n}</button>`:'<button class="go" id="fin">腕前を申告して結果を見る</button>'):'<button class="go" id="br">説明を聞く</button>'}</div>`;
- if($('br'))$('br').onclick=brief;if($('nx'))$('nx').onclick=()=>{cur=nx;panel();brief();cv.scrollIntoView({block:'nearest'})};if($('fin'))$('fin').onclick=()=>{location.hash='result'}}
+ $('panel').innerHTML=`<h2>${t.n}${done?':'+t.f(st.res[t.id]):''}</h2><p>${msg||(done?esc(st.x[t.id]||''):'最初に音声と文字で、やり方を説明します。')}</p><div class="row">${done?(nx>=0?`<button class="go" id="nx">次へ:${T[nx].n}</button>`:'<button class="go" id="fin">腕前を申告して結果を見る</button>'):'<button class="go" id="br">説明を聞く</button>'}${done?'<button id="re">もう一回</button>':''}</div>${done?'<p class="sub" style="margin-top:8px">「もう一回」で最後まで測ると、新しい値に置き換わります。</p>':''}`;
+ if($('br'))$('br').onclick=brief;if($('re'))$('re').onclick=brief;if($('nx'))$('nx').onclick=()=>{cur=nx;panel();brief();cv.scrollIntoView({block:'nearest'})};if($('fin'))$('fin').onclick=()=>{location.hash='result'}}
 $('list').onclick=e=>{const b=e.target.closest('button');if(b&&!running){hush();cur=+b.dataset.i;panel();cv.scrollIntoView({block:'nearest'})}};
 /* 音声案内: iPhoneではタップの中で読み上げを始める必要がある */
 const syn=window.speechSynthesis;let us=[],talk=0;const hush=()=>{talk++;try{syn?.cancel()}catch(e){}};
@@ -227,7 +232,7 @@ function brief(){const t=T[cur];$('panel').innerHTML=`<h2>${t.n}</h2><ul id="say
 const live=()=>{const m=med(dts);return m>0?1000/m:60};
 async function start(e,force){hush();if(live()<50&&!force){$('panel').innerHTML=`<h2>画面の更新が遅くなっています</h2><p>今は毎秒約${Math.round(live())}コマです。スマホの低電力モードを切るか、PCで開いてください。このまま測ると値が悪く出やすく、相関の集計にも入りません。</p><div class="row"><button class="go" id="st">もう一度確認して始める</button><button id="fc2">このまま測る</button></div>`;$('st').onclick=start;$('fc2').onclick=()=>start(null,true);return}
 document.activeElement?.blur();running=true;dead=false;panel();cv.scrollIntoView({block:'start'});let msg='';
- try{await show(idle('用意',T[cur].n));await pause(1200);const r=await T[cur].run();const q=Math.round(live());st.hz=T.some(t=>t.id in st.res)?Math.min(st.hz,q):q;st.res[T[cur].id]=Math.round(r.v*10)/10;st.x[T[cur].id]=r.x||'';save()}catch(e){if(e!==STOP)console.error(e);msg='中断しました。もう一度最初から測ります。'}
+ try{await show(idle('用意',T[cur].n));await pause(1200);const r=await T[cur].run();const t=T[cur],old=st.res[t.id];st.h??=Object.fromEntries(Object.keys(st.res).map(k=>[k,st.hz]));st.h[t.id]=Math.round(live());st.hz=Math.min(...Object.values(st.h));st.res[t.id]=Math.round(r.v*10)/10;if(old!=null)msg=`前回は${t.f(old)}でした。${esc(r.x||'')}`;st.x[T[cur].id]=r.x||'';save()}catch(e){if(e!==STOP)console.error(e);msg=T[cur].id in st.res?'中断しました。前の結果を残しています。':'中断しました。もう一度最初から測ります。'}
  running=false;dead=false;scene=idle();panel(msg)}
 
 /* 申告と結果コード */
@@ -243,11 +248,19 @@ function mine(){const f=st.form,n=T.filter(t=>!(t.id in st.res)).map(t=>t.n);if(
  const o={id:st.id,round:st.round,day:Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5),dev:st.dev,hz:st.hz};FF.forEach(k=>o[k]=Math.round(+f[k]||0));if(o.rank!=7)o.mr=0;T.forEach(t=>o[t.id]=st.res[t.id]);return{o}}
 function result(){$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&st.form.rank!=7;const rs=rows(),big=rs.length>=20;
  $('note').textContent=big?`集まった${rs.length}人の中での位置です。`:'目盛りは測定できる範囲を示します。平均や合格点ではありません。20人分のデータを取り込むと、集団の中での位置に変わります。';
- $('mine').innerHTML=T.map(t=>{const v=st.res[t.id],has=v!=null;let p=has?Math.max(3,Math.min(100,(v-t.lo)/(t.hi-t.lo)*100)):0,x='';if(has&&big){p=rs.filter(r=>(v-r[t.id])*t.dir>0).length/rs.length*100;x=` 上位${Math.max(1,Math.round(100-p))}%`}return`<div class="m"><div><span>${t.n}</span><span>${has?t.f(v)+x:'未測定'}</span></div><div class="tr"><i style="width:${p}%"></i></div><div class="sub">${esc(st.x[t.id]||'')}</div></div>`}).join('');
- const m=mine();$('code').textContent=m.o?enc(m.o):m.e;$('copy').disabled=!m.o;$('copy').style.opacity=m.o?1:.5}
+ $('mine').innerHTML=T.map(t=>{const v=st.res[t.id],has=v!=null;let p=has?Math.max(3,Math.min(100,(v-t.lo)/(t.hi-t.lo)*100)):0,x='';if(has&&big){p=rs.filter(r=>(v-r[t.id])*t.dir>0).length/rs.length*100;x=` 上位${Math.max(1,Math.round(100-p))}%`}return`<div class="m"><div><span>${t.n}</span><span>${has?t.f(v)+x:'未測定'}</span></div><div class="tr"><i style="width:${p}%"></i></div><div class="sub"><span>${esc(st.x[t.id]||'')}</span><button data-re="${t.id}" aria-label="${t.n}を${has?'もう一回測る':'測る'}">${has?'もう一回':'測る'}</button></div></div>`}).join('');
+ const m=mine();$('code').textContent=m.o?enc(m.o):m.e;
+ const all=T.every(t=>t.id in st.res);$('wc').disabled=!m.o;$('wc').checked=!!m.o&&!st.nocode;$('wcl').style.opacity=m.o?1:.55;
+ $('pmsg').textContent=!all?'7つすべて測ると報告できます。':m.o?'Xの投稿画面が開きます。内容を確かめてから投稿してください。':'今は測定値だけを報告できます。上の申告を入力すると、結果コードも付けられます。';
+ $('copy').disabled=!all;if(all)$('xp').href='https://x.com/intent/post?text='+encodeURIComponent(post());$('xp').hidden=!all}
+/* 投稿文: Xの上限は半角280字(全角は2字、URLは23字と数える) */
+const SITE='https://kinoski-glitch.github.io/kakuge-talent/';
+const post=()=>{const{o}=mine(),s=T.map(t=>t.n+' '+t.f(st.res[t.id]).replace(/\(.*\)|ばらつき |誤差 |正解 /g,''));return['TOKAGE(格ゲー才能測定)の結果',...s,...(o&&!st.nocode?[enc(o)]:[]),'#格ゲーTOKAGE',SITE].join('\n')};
+$('wc').onchange=()=>{st.nocode=!$('wc').checked;save();result()};
+$('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=T.findIndex(t=>t.id==b.dataset.re);panel();location.hash='measure';brief()};
 const cp=async(s,el,ok)=>{try{await navigator.clipboard.writeText(s);el.textContent=ok}catch(e){el.textContent='コピーできませんでした。文字を選択してコピーしてください。'}};
-$('copy').onclick=()=>{const{o}=mine();if(o)cp(`格ゲー才能測定\n${T.map(t=>t.n+' '+t.f(o[t.id])).join('\n')}\n${enc(o)}`,$('cmsg'),'コピーしました。')};
-let sure=0;$('again').onclick=()=>{if(!sure){sure=1;$('again').textContent='本当に消して測り直す';setTimeout(()=>{sure=0;$('again').textContent='全部測り直す'},4000);return}sure=0;$('again').textContent='全部測り直す';const m=mine();if(m.o){const c=enc(m.o);if(!st.codes.includes(c))st.codes.push(c)}st.round++;st.res={};st.x={};cur=0;save();panel();location.hash='measure'};
+$('copy').onclick=()=>cp(post(),$('cmsg'),'コピーしました。');
+let sure=0;$('again').onclick=()=>{if(!sure){sure=1;$('again').textContent='本当に消して測り直す';setTimeout(()=>{sure=0;$('again').textContent='全部測り直す'},4000);return}sure=0;$('again').textContent='全部測り直す';const m=mine();if(m.o){const c=enc(m.o);if(!st.codes.includes(c))st.codes.push(c)}st.round++;st.res={};st.x={};st.h={};cur=0;save();panel();location.hash='measure'};
 
 /* 統計 */
 const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=[];for(let i=0;i<o.length;){let j=i;while(j<o.length&&o[j][0]===o[i][0])j++;for(let k=i;k<j;k++)r[o[k][1]]=(i+j+1)/2;i=j}return r};
