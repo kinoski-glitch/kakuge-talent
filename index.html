@@ -84,7 +84,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <h2 id="dh">強さと結びつく能力</h2>
 <p id="demo" hidden>架空データ150人分を表示中です。実際の調査結果ではありません。</p>
 <p id="dn"></p>
-<div class="row" style="margin-bottom:18px"><label class="sub">対象<select id="flt"><option value="m">マスターのみ(MRで比較)</option><option value="a">全ランク</option></select></label><label class="sub">測定機器<select id="fdev"><option value="a">すべて</option><option value="0">キーボードのみ</option><option value="1">タッチのみ</option><option value="3">パッドのみ</option><option value="4">アケコンのみ</option><option value="5">レバーレスのみ</option></select></label><label class="sub">相関<select id="kind"><option value="p">練習量と年代の影響を除く</option><option value="r">そのまま</option></select></label></div>
+<div class="row" style="margin-bottom:18px"><label class="sub">対象<select id="flt"><option value="m">マスターのみ(MRで比較)</option><option value="a">全ランク</option></select></label><label class="sub">測定機器<select id="fdev"><option value="a">すべて</option><option value="0">キーボードのみ</option><option value="1">タッチのみ</option><option value="3">パッドのみ</option><option value="4">アケコンのみ</option></select></label><label class="sub">相関<select id="kind"><option value="p">練習量と年代の影響を除く</option><option value="r">そのまま</option></select></label></div>
 <div id="an"><div class="two"><div><h3 style="margin-top:0">相関係数と誤差の幅</h3><p class="sub">右ほど「その能力が高い人ほど強い」。赤は、偶然では説明しにくい関係です。押すと散布図が変わります。</p><div class="fc" id="fc"></div></div>
 <div><h3 style="margin-top:0" id="sct"></h3><svg id="sc" role="img" aria-label="散布図"></svg></div></div>
 <h3>強さの個人差は何で説明できるか</h3><div id="split"></div><div class="k" id="splitk"></div><p class="sub" id="splitn" style="margin-top:8px"></p></div>
@@ -135,6 +135,7 @@ if(st.v==2){/* KG3: 反応と間合い以外の内容が変わった */for(const
 if(st.v==3){/* KG4: 意識配分のキーと間合いの長さが変わった */for(const k of['split','range'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=4}
 if(st.v==4){/* KG5: 読みで癖の変わり目を知らせるようにした */for(const o of[st.res,st.x,st.h])if(o)delete o.read;st.codes=[];st.v=5}
 if(st.v!=5){st.res={};st.x={};st.codes=[];st.v=5}
+/* 一時期だけ分けていたレバーレス(5)は、アケコン(4)にまとめる */if(st.ctl==5)st.ctl=4;if(st.dev==5)st.dev=4;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};save();
 
 /* ステージ */
@@ -234,7 +235,7 @@ async function tLearn(){const map=shuf([0,1,2,3,pick([0,1,2,3])]),bl=[];let ok=0
 const KM={1:[['Space','KeyF','KeyJ','Enter']],2:[['KeyF','ArrowLeft'],['KeyJ','ArrowRight']],3:[['KeyF','ArrowLeft'],['Space','ArrowDown'],['KeyJ','ArrowRight']],4:[['KeyD','Digit1'],['KeyF','Digit2'],['KeyJ','Digit3'],['KeyK','Digit4']]},KL={1:['スペース'],2:['F','J'],3:['F','スペース','J'],4:['D','F','J','K']};
 /* 操作の設定: 方向3つと弱中強のパンチ、キックを、実際の入力で登録する。st.ctl=機器の種類、st.bind=割り当て
    割り当ての形: ['k',キー] ['b',ボタン番号] ['a',軸,向き,無入力の値] ['h',軸,値(十字キーが1つの軸で届く機種)] */
-const LOG=[['L','左'],['D','下'],['R','右'],['LP','弱パンチ'],['MP','中パンチ'],['HP','強パンチ'],['LK','弱キック'],['MK','中キック'],['HK','強キック']],CTL={0:'キーボード',3:'パッド',4:'アケコン(レバー)',5:'レバーレス'};
+const LOG=[['L','左'],['D','下'],['R','右'],['LP','弱パンチ'],['MP','中パンチ'],['HP','強パンチ'],['LK','弱キック'],['MK','中キック'],['HK','強キック']],CTL={0:'キーボード',3:'パッド',4:'アケコン'};
 /* 測定ごとの割り当て: ボタンの順に、使う入力の一覧と表示名 */
 const P3=['LP','MP','HP'],K3=['LK','MK','HK'],ANY=[[[...P3,...K3],'どのボタンでも']],USE={react:ANY,timing:ANY,confirm:[[P3,'パンチ']],split:[[['L'],'左'],[['D'],'下'],[['R'],'右']],range:[[P3,'パンチ'],[K3,'キック']],read:[[['LP','LK'],'弱'],[['MP','MK'],'中'],[['HP','HK'],'強']],learn:[[['LK'],'弱K'],[['LP'],'弱P'],[['MP'],'中P'],[['HP'],'強P']]};
 const act=id=>USE[T[cur].id].findIndex(u=>u[0].includes(id));
@@ -257,7 +258,7 @@ function cfgPoll(){const c=cfg,now=performance.now();for(const p of pads0()){if(
   if(!c.pid){c.pid=p.id;c.wait=true;se('ok');cfgView();return}c.wait=true;take(a[0]);return}}
 function take(v){const c=cfg,same=x=>x[0]==v[0]&&x[1]==v[1]&&(v[0]=='a'?x[2]==v[2]:v[0]=='h'?Math.abs(x[2]-v[2])<.1:true),d=LOG.find(([id])=>c.bind[id]&&same(c.bind[id]));if(d){se('ng');cfgView(`その入力は「${d[1]}」に使っています。別のものを押してください。`);return}
  c.bind[LOG[c.i++][0]]=v;se('ok');cfgView()}
-function ask(next){hush();cfg=null;const go=typeof next=='function'?next:()=>panel();$('panel').innerHTML=`<h2>何で操作しますか?</h2><p>あとから「操作の設定」で変えられます。</p><div class="row"><button class="go" data-c="d">キーボード(標準のキー)</button><button data-c="5">レバーレス</button><button data-c="4">アケコン(レバー)</button><button data-c="3">パッド</button><button data-c="0">キーボードのキーを変える</button></div><p class="sub" style="margin-top:8px">タッチやマウスでの操作は、どれを選んでも使えます。</p>`;
+function ask(next){hush();cfg=null;const go=typeof next=='function'?next:()=>panel();$('panel').innerHTML=`<h2>何で操作しますか?</h2><p>あとから「操作の設定」で変えられます。</p><div class="row"><button class="go" data-c="d">キーボード(標準のキー)</button><button data-c="4">アケコン(レバーレスも)</button><button data-c="3">パッド</button><button data-c="0">キーボードのキーを変える</button></div><p class="sub" style="margin-top:8px">タッチやマウスでの操作は、どれを選んでも使えます。</p>`;
  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c=='d'){st.ctl=0;delete st.bind;delete st.pid;save();go();return}cfg={ctl:+b.dataset.c,i:0,bind:{},rest:{},key:'',go};b.blur();cfgView()})}
 function cfgView(msg){const c=cfg,need=c.ctl&&!c.pid,done=c.i>=LOG.length,nx=LOG[c.i]?.[1],had=Object.keys(st.res).length&&(st.ctl||0)!=c.ctl;
  $('panel').innerHTML=`<h2>${need?'攻撃ボタンをどれか押してください':done?'登録できました':`「${nx}」を押してください`}</h2><p role="status">${msg||(need?`${CTL[c.ctl]}をつないでから、押してください。反応しないときは、一度つなぎ直してください。`:done?'押すと光ります。違っていたら、やり直してください。':c.i<3?'方向は「意識配分」で使います。':'普段の対戦と同じ配置で登録してください。モダン操作の人は、好きな6つのボタンで大丈夫です。')}</p>${need?'':`<ol id="cfg">${LOG.map(([id,n],i)=>`<li class="${!done&&i==c.i?'on':''}">${n}${c.bind[id]?.[0]=='k'?':'+keyName(c.bind[id][1]):c.bind[id]?' ✓':''}</li>`).join('')}</ol>`}${done&&had?'<p>前に別の機器で測った値が残っています。混ざらないように、「結果」の画面の「全部測り直す」で最初から測るのがおすすめです。</p>':''}<div class="row">${done?'<button class="go" id="cok">この設定で使う</button>':''}${c.i?'<button id="cre">登録をやり直す</button>':''}<button id="cno">やめる</button></div>`;
@@ -301,7 +302,7 @@ $('form').onsubmit=e=>e.preventDefault();$('form').oninput=()=>{FF.forEach(k=>st
 const LIM={mr:4000,hours:60000,years:45};
 const chk=a=>a.reduce((s,x)=>(s*31+x+7)%46649,1);
 const enc=o=>{const a=[o.id,o.round,o.day,o.rank,o.mr,o.hours,o.years,o.age,o.ctrl,o.grit,o.dev,o.hz,...T.map(t=>Math.round(o[t.id]*10)+1000)];return'KG5-'+[...a,chk(a)].map(x=>x.toString(36)).join('-')};
-const dec=s=>{const a=s.toLowerCase().split('-').slice(1).map(x=>parseInt(x,36));if(!/^kg5-/i.test(s)||a.length!=20||a.some(isNaN)||chk(a.slice(0,19))!=a[19])return null;const o={};['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz'].forEach((k,i)=>o[k]=a[i]);T.forEach((t,i)=>o[t.id]=(a[12+i]-1000)/10);return o.rank<8&&o.mr<=4000&&o.hours<=60000&&o.years<=45&&o.age<5&&o.grit<5&&o.dev<6&&T.every(t=>o[t.id]>=-100&&o[t.id]<=3000)?o:null};
+const dec=s=>{const a=s.toLowerCase().split('-').slice(1).map(x=>parseInt(x,36));if(!/^kg5-/i.test(s)||a.length!=20||a.some(isNaN)||chk(a.slice(0,19))!=a[19])return null;const o={};['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz'].forEach((k,i)=>o[k]=a[i]);T.forEach((t,i)=>o[t.id]=(a[12+i]-1000)/10);if(o.dev==5)o.dev=4;return o.rank<8&&o.mr<=4000&&o.hours<=60000&&o.years<=45&&o.age<5&&o.grit<5&&o.dev<5&&T.every(t=>o[t.id]>=-100&&o[t.id]<=3000)?o:null};
 function mine(){const f=st.form,n=T.filter(t=>!(t.id in st.res)).map(t=>t.n);if(n.length)return{e:'未測定:'+n.join('、')};
  const bad=[['rank','ランク'],...(f.rank==7?[['mr','MR']]:[]),['hours','プレイ時間'],['years','格ゲー歴'],['age','年代'],['grit','練習の質問']].filter(([k])=>f[k]==null||f[k]===''||!(+f[k]>=0)||+f[k]>(LIM[k]||99)||(k=='mr'&&+f.mr<1));if(bad.length)return{e:'入力を確認してください:'+bad.map(x=>x[1]).join('、')};
  const o={id:st.id,round:st.round,day:Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5),dev:st.dev,hz:st.hz};FF.forEach(k=>o[k]=Math.round(+f[k]||0));if(o.rank!=7)o.mr=0;T.forEach(t=>o[t.id]=st.res[t.id]);return{o}}
