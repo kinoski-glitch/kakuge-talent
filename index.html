@@ -62,7 +62,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </style>
 <section id="v-result" class="band" hidden><div class="in two">
 <div><div id="cardbox"><canvas id="card" width="1080" height="1080" role="img"></canvas><p id="good"></p><p id="weak"></p><p class="sub">スコア、ランク、判定は、作者が決めた暫定の基準によるお楽しみです。参加者の平均とは比べていません。同じ人でも、使う機器で変わります。</p></div><h2>あなたの測定値</h2><p class="sub" id="note"></p><div id="mine"></div></div>
-<div><h2>腕前の申告</h2><p class="sub">名前は不要です。入力はこの端末にだけ保存され、自分で投稿したり、結果コードを渡したりしない限り、誰にも届きません。</p>
+<div><h2>腕前の申告</h2><p class="sub">名前は不要です。入力はこの端末にだけ保存され、自分で送ったり投稿したりしない限り、誰にも届きません。</p>
 <form class="f" id="form">
 <label>現在のランク<select id="rank"></select></label>
 <label id="mrw">MR(メインキャラ)<input id="mr" type="number" inputmode="numeric" min="1" max="4000"></label>
@@ -74,6 +74,8 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 </form>
 <h3>結果コード</h3><p class="sub">上の申告内容、測定値、使った機器の種類、リフレッシュレートが入ります。誰でも読み取れます。</p>
 <div id="code"></div>
+<div id="join" hidden><h3>調査に参加</h3><p class="sub">測定値と、上で入力した年代、ランク、MR、プレイ時間など、結果コードの中身を作者に送ります。名前やXのアカウントは送りません。公開するのは集計結果だけです。ただし、結果コードを自分でXに投稿すると、その内容は誰でも読めます。</p>
+<div class="row"><button class="go" id="send">調査に送る</button><button id="forget" hidden>送ったデータを消す</button></div><p class="sub" id="smsg" role="status"></p></div>
 <h3>納得いったら報告</h3><p class="sub" id="pmsg"></p>
 <label class="ck" id="wcl"><input type="checkbox" id="wc"><span>結果コードを付けて調査に参加する(年代、プレイ時間、MRなども公開されます)</span></label>
 <div class="row"><a class="go" id="xp" target="_blank" rel="noopener">この結果をXで報告</a><button id="img">結果画像を保存</button><button id="copy">投稿文をコピー</button><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
@@ -98,6 +100,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <h3>結果コードを集める</h3><p>集まった投稿文をまとめて貼ると、コードだけを拾って取り込みます。同じ人の重複は最初の測定だけを使います。</p>
 <label class="sub" for="paste">投稿文またはコード</label><textarea id="paste" rows="4" placeholder="KG6-…"></textarea>
 <div class="row" style="margin-top:10px"><button class="go" id="add">取り込む</button><button id="csv">CSVをコピー</button><button id="dem">架空データで画面を試す</button><button id="clr">集めたデータを消す</button></div><p class="sub" id="dmsg" role="status"></p>
+<details id="adm" hidden><summary>集計者用</summary><label class="sub" for="akey">集計者の鍵</label><input id="akey" type="password" autocomplete="off"><div class="row" style="margin-top:10px"><button id="pull">送られたデータを読み込む</button></div></details>
 </div></section>
 
 <style>
@@ -362,7 +365,18 @@ function result(){card();$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&
  const m=mine();$('code').textContent=m.o?enc(m.o):m.e;
  const all=T.every(t=>t.id in st.res);$('wc').disabled=!m.o;$('wc').checked=!!m.o&&!st.nocode;$('wcl').style.opacity=m.o?1:.55;
  $('pmsg').textContent=!all?'7つすべて測ると報告できます。':m.o?'Xの投稿画面が開きます。内容を確かめてから投稿してください。':'今は測定値だけを報告できます。上の申告を入力すると、結果コードも付けられます。';
- $('copy').disabled=!all;if(all)$('xp').href='https://x.com/intent/post?text='+encodeURIComponent(post());$('xp').hidden=!all}
+ $('copy').disabled=!all;if(all)$('xp').href='https://x.com/intent/post?text='+encodeURIComponent(post());$('xp').hidden=!all;join()}
+/* 調査への送信。APIは集計サーバー(worker/)の住所で、空なら送信の画面を出さない。押したときだけ送る */
+const API='';
+const call=async(path,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(API+path,{...o,signal:c.signal});return{s:r.status,b:await r.json()}}catch(e){return{s:0,b:{}}}finally{clearTimeout(t)}};
+const WHY={0:'通信できませんでした。電波を確かめて、もう一度押してください。',400:'送れない内容が含まれています。申告の入力を確かめてください。',403:'この番号は別の端末で使われています。作者に知らせてください。',429:'混み合っています。1分ほど待ってから、もう一度押してください。'};
+$('join').hidden=$('adm').hidden=!API;
+const sig=c=>c&&c.split('-').filter((x,i)=>i!=3&&i<20).join('-');/* 日付だけの違いは、同じ内容とみなす */
+function join(){const m=mine(),c=m.o&&enc(m.o),same=!!c&&sig(st.sent)==sig(c);$('send').disabled=!c||same;$('send').textContent=same?'送信済み':st.sent?'新しい内容を送る':'調査に送る';$('forget').hidden=!st.sent;if(!c)$('smsg').textContent='7つすべて測り、申告を入力すると送れます。';else if(/すべて測り/.test($('smsg').textContent))$('smsg').textContent=''}
+$('send').onclick=async()=>{const m=mine();if(!m.o)return;const code=enc(m.o);if(!st.tok){st.tok=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}
+ $('send').disabled=true;$('smsg').textContent='送っています…';const r=await call('/send',{method:'POST',body:JSON.stringify({code,tok:st.tok})});if(r.s==200){st.sent=code;save()}join();$('smsg').textContent=r.s==200?'送りました。ご協力ありがとうございます。':WHY[r.s]||'送れませんでした。時間をおいて、もう一度押してください。'};
+let sf=0;$('forget').onclick=async()=>{const b=$('forget');if(!sf){sf=1;b.textContent='本当に消す';setTimeout(()=>{sf=0;b.textContent='送ったデータを消す'},4000);return}sf=0;b.textContent='送ったデータを消す';b.disabled=true;const r=await call('/forget',{method:'POST',body:JSON.stringify({id:st.id,tok:st.tok})});b.disabled=false;if(r.s==200){delete st.sent;save()}join();$('smsg').textContent=r.s==200?'送ったデータを消しました。':WHY[r.s]||'消せませんでした。時間をおいて、もう一度押してください。'};
+$('pull').onclick=async()=>{$('dmsg').textContent='読み込んでいます…';const r=await call('/codes',{headers:{Authorization:'Bearer '+$('akey').value.trim()}});if(r.s!=200){$('dmsg').textContent=r.s==401?'鍵が違います。':'読み込めませんでした。時間をおいて、もう一度押してください。';return}if(!r.b.codes.length){$('dmsg').textContent='まだデータがありません。';return}$('paste').value=r.b.codes.join('\n');$('add').onclick()};
 /* 投稿文: Xの上限は半角280字(全角は2字、URLは23字と数える) */
 const SITE='https://kinoski-glitch.github.io/kakuge-talent/';
 const post=()=>{const{o}=mine(),j=judge(),s=T.map(t=>RK(pt(t,st.res[t.id]))+' '+t.n+' '+t.f(st.res[t.id]).replace(/\(.*\)|ばらつき |誤差 |正解 /g,''));return[`TOKAGE ${j.score}/990点 ${j.rank}ランク`,`${j.kind} ${j.word}`,...s,...(o&&!st.nocode?[enc(o)]:[]),'#格ゲー才能測定',SITE].join('\n')};

@@ -1,0 +1,17 @@
+# TOKAGEの集計サーバー(Cloudflare Workers + D1)。mainへのpushで自動配置される
+name = "tokage"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ORIGIN = "https://kinoski-glitch.github.io"
+
+# database_idを書かないと、最初の配置で自動的に作られる
+[[d1_databases]]
+binding = "DB"
+database_name = "tokage"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "7001"
+simple = { limit = 10, period = 60 }
