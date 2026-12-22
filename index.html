@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>格ゲー才能測定</title>
+<meta name="claude:search" content="格闘ゲームに関わる7つの能力(反応、ヒット確認、意識配分、目押し、間合い、読み、初見対応)をミニゲームで測り、スト6のランクやMRの自己申告と合わせて相関を調べるページ。各測定のやり方は音声と文字で説明する。結果コードを貼り付けて集計し、練習量の影響を除いた相関と散布図を見る。朱色の帯とトレーニングステージ風の画面。適性検査、反応速度テストの仲間。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* 朱色の筐体、トレモの床、2P側の青を差し色に */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1210);--ink:light-dark(#1d1412,#fbeee9);--sub:light-dark(#6a5550,#c9b0a8);--line:light-dark(#dccfca,#4a3631);--soft:light-dark(#fbeee9,#2b1d19);--red:light-dark(#d62e17,#c92a14);--blue:light-dark(#1546c9,#8fb0ff);--disp:"Dela Gothic One","Hiragino Kaku Gothic StdN",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.band{padding:28px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2{font-family:var(--disp);font-weight:400;line-height:1.2;margin:0}h2{font-size:26px;margin-bottom:12px}h3{font-size:18px;margin:24px 0 6px}p{margin:0 0 12px;max-width:42em}
+button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.3;min-height:46px;padding:8px 18px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-family:inherit;font-size:16px;line-height:1.4;width:100%;min-height:46px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 0}header h1{font-size:clamp(30px,7vw,48px)}header p{margin:8px 0 16px}
+nav{display:flex;gap:4px}nav a{flex:1;text-align:center;padding:12px 2px;color:#fff;text-decoration:none;font-weight:700;font-size:15px;border-radius:4px 4px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+</style>
+<header><div class="in"><h1>格ゲー才能測定</h1><p>7つの測定と腕前の申告から、何が強さと結びつくのかを調べます。説明を入れて約7分です。</p>
+<nav aria-label="画面"><a href="#measure">測る</a><a href="#result">結果</a><a href="#data">相関</a><a href="#about">才能とは</a></nav></div></header>
+
+<style>
+#cv{display:block;width:100%;height:clamp(230px,44vw,400px);background:#efe6df;border-radius:6px;touch-action:none}
+#pads{display:flex;gap:8px;margin-top:8px}#pads button{flex:1;min-height:76px;padding:6px 4px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--ink);color:var(--bg)}#pads small{display:block;font-weight:400;font-size:13px}
+#panel{margin-top:14px}#panel h2{margin-bottom:6px}.row{display:flex;gap:10px;flex-wrap:wrap}
+#say{margin:0 0 14px;padding:0;list-style:none;max-width:42em}#say li{padding:9px 12px;margin-bottom:6px;background:var(--soft);font-size:17px;line-height:1.55;border-radius:4px}#say li.on{background:var(--blue);color:light-dark(#fff,#10172b);font-weight:700}button:disabled{opacity:.55;cursor:default}
+#list{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 28px}
+#list button{width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;display:flex;justify-content:space-between;gap:12px;padding:12px 4px}#list button[aria-current]{color:light-dark(#d62e17,#ff8d79)}#list span:last-child{font-weight:400;white-space:nowrap}
+</style>
+<main>
+<section id="v-measure" class="band"><div class="in">
+<canvas id="cv" aria-label="測定ステージ"></canvas>
+<div id="pads"></div>
+<div id="panel" aria-live="polite"></div>
+<ol id="list"></ol>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.f label{font-weight:700;font-size:14px}.f .w{grid-column:1/-1}
+.m{padding:10px 0;border-top:1px solid var(--line)}.m div:first-child{display:flex;justify-content:space-between;gap:10px;font-weight:700}.tr{height:12px;background:var(--soft);margin:6px 0}.tr i{display:block;height:100%;background:var(--red)}
+#code{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:4px;margin-bottom:12px}
+</style>
+<section id="v-result" class="band" hidden><div class="in two">
+<div><h2>あなたの測定値</h2><p class="sub" id="note"></p><div id="mine"></div></div>
+<div><h2>腕前の申告</h2><p class="sub">名前は不要です。入力はこの端末にだけ保存され、結果コードを自分で渡さない限り誰にも届きません。</p>
+<form class="f" id="form">
+<label>現在のランク<select id="rank"></select></label>
+<label id="mrw">MR(メインキャラ)<input id="mr" type="number" inputmode="numeric" min="1" max="4000"></label>
+<label>スト6の総プレイ時間<input id="hours" type="number" inputmode="numeric" min="0" max="60000" placeholder="時間"></label>
+<label>スト6以前の格ゲー歴<input id="years" type="number" inputmode="numeric" min="0" max="45" placeholder="年"></label>
+<label>年代<select id="age"></select></label>
+<label>操作タイプ<select id="ctrl"></select></label>
+<label class="w">負けが続いた日も、練習を続けるほうだ<select id="grit"></select></label>
+</form>
+<h3>結果コード</h3><p class="sub">上の申告内容、測定値、使った機器の種類、リフレッシュレートが入ります。誰でも読み取れるので、公開してよい場合だけ投稿してください。</p>
+<div id="code"></div><div class="row"><button class="go" id="copy">投稿文をコピー</button><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
+</div></section>
+
+<style>
+#demo{background:var(--blue);color:light-dark(#fff,#10172b);font-weight:700;padding:10px 14px;border-radius:4px}
+.fc button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;display:grid;grid-template-columns:7em minmax(0,1fr) 3.4em;gap:8px;align-items:center;text-align:left;padding:8px 2px;font-size:15px}.fc button[aria-pressed=true]{background:var(--soft)}
+.ax{position:relative;height:26px}.ax::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--sub)}.ax i{position:absolute;top:12px;height:3px;background:var(--sub)}.ax b{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);border:3px solid var(--sub)}.sig .ax i{background:var(--red)}.sig .ax b{background:var(--red);border-color:var(--red)}
+#split{display:flex;height:54px;margin:8px 0}#split div{overflow:hidden;color:#fff;font-weight:700;display:grid;place-items:center}
+#sc{width:100%;height:320px;display:block}#sc text{font-size:13px;fill:var(--sub)}
+.k{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px}.k i{display:inline-block;width:12px;height:12px;margin-right:6px}
+</style>
+<section id="v-data" class="band" hidden><div class="in">
+<h2 id="dh">強さと結びつく能力</h2>
+<p id="demo" hidden>架空データ150人分を表示中です。実際の調査結果ではありません。</p>
+<p id="dn"></p>
+<div class="row" style="margin-bottom:18px"><label class="sub">対象<select id="flt"><option value="m">マスターのみ(MRで比較)</option><option value="a">全ランク</option></select></label><label class="sub">測定機器<select id="fdev"><option value="a">すべて</option><option value="0">キーボードのみ</option><option value="1">タッチのみ</option></select></label><label class="sub">相関<select id="kind"><option value="p">練習量と年代の影響を除く</option><option value="r">そのまま</option></select></label></div>
+<div id="an"><div class="two"><div><h3 style="margin-top:0">相関係数と誤差の幅</h3><p class="sub">右ほど「その能力が高い人ほど強い」。赤は、偶然では説明しにくい関係です。押すと散布図が変わります。</p><div class="fc" id="fc"></div></div>
+<div><h3 style="margin-top:0" id="sct"></h3><svg id="sc" role="img" aria-label="散布図"></svg></div></div>
+<h3>強さの個人差は何で説明できるか</h3><div id="split"></div><div class="k" id="splitk"></div><p class="sub" id="splitn" style="margin-top:8px"></p></div>
+<h3>結果コードを集める</h3><p>集まった投稿文をまとめて貼ると、コードだけを拾って取り込みます。同じ人の重複は最初の測定だけを使います。</p>
+<label class="sub" for="paste">投稿文またはコード</label><textarea id="paste" rows="4" placeholder="KG2-…"></textarea>
+<div class="row" style="margin-top:10px"><button class="go" id="add">取り込む</button><button id="csv">CSVをコピー</button><button id="dem">架空データで画面を試す</button><button id="clr">集めたデータを消す</button></div><p class="sub" id="dmsg" role="status"></p>
+</div></section>
+
+<style>
+.def{background:var(--red);color:#fff;font:400 clamp(22px,5vw,34px)/1.45 var(--disp);padding:26px max(20px,3vw);margin:0 0 24px;max-width:none}
+dl{margin:0}dt{font-weight:700;border-top:1px solid var(--line);padding-top:10px}dd{margin:0 0 12px}
+</style>
+<section id="v-about" class="band" hidden><div class="in">
+<p class="def">才能とは、同じだけ練習しても残る強さの差のこと。</p>
+<div class="two"><div><h2>才能を4つに分ける</h2><p>「才能はあるか、ないか」が噛み合わないのは、次の4つが同じ言葉で呼ばれているからです。</p>
+<dl><dt>始めた時点の高さ</dt><dd>練習前から持っている反応や判断の速さ。</dd><dt>伸びる速さ</dt><dd>同じ1時間から得られる上達の大きさ。</dd><dt>上限</dt><dd>伸びが止まる高さ。1回の測定では分かりません。</dd><dt>続けられること</dt><dd>負けても練習量を積めること。努力と才能の境目にあります。</dd></dl>
+<p>このページが測るのは、今の能力と、短い時間での覚えの速さです。今の能力には練習で伸びた分も混ざります。</p></div>
+<div><h2>7つの測定で確かめる仮説</h2><dl id="hyp"></dl></div>
+<div><h2>先行研究で分かっていること</h2>
+<p>格闘ゲーム上級者34人と非プレイヤー28人の比較では、単純反応が約238ミリ秒と298ミリ秒、押してはいけない場面での誤反応が約47%と64%でした。図形推理や空間の記憶には、はっきりした差がありません。著者は、こうした能力が熟達の主な決め手ではないと述べています。<a href="https://www.journalofexpertise.org/articles/volume6_issue4_and_volume7_issue1/JoE_6_4_7_1_Phillips_Green.pdf">Phillips と Green</a></p>
+<p>練習量で説明できる成績の差は、ある分析で14%、別の再分析では29%、補正後は61%です。計算方法で大きく変わるため、「才能派」も「努力派」も根拠を挙げられます。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6824411">再分析の論文</a></p></div>
+<div><h2>この調査の限界</h2><dl><dt>相関は原因を示さない</dt><dd>反応が速いから強いのか、強くなる過程で速くなったのかは区別できません。確かめるには、同じ人を数か月後にもう一度測り、MRの伸びを見る必要があります。</dd><dt>参加者が偏る</dt><dd>興味を持った人だけが集まります。マスターだけで比べると、全員に共通する能力の効果は小さく見えます。</dd><dt>機器で値が変わる</dt><dd>反応系の3項目には画面と入力の遅れが含まれます。機器をそろえて比べてください。</dd><dt>自己申告である</dt><dd>MRもコードも偽ることができます。</dd><dt>人数が要る</dt><dd>弱めの相関(0.3)を見つけるには、およそ130人が必要です。</dd></dl></div></div>
+<p class="sub" style="margin-top:20px">個人制作の非公式な調査です。医学的、心理学的な診断ではありません。</p>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const med=a=>{a=[...a].sort((x,y)=>x-y);const n=a.length;return n?n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2:NaN},mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const F=v=>`${Math.round(v)}ms(${(v/16.667).toFixed(1)}F)`;
+
+/* 測定の定義: lo=目盛りの左端 hi=右端 dir=-1なら小さいほど良い */
+const T=[
+{id:'react',n:'反応',lo:420,hi:180,dir:-1,f:F,btn:['押す'],how:["相手が赤く光って突っ込んできたら、すぐに押してください。", "光る前に押すと、やり直しになります。", "最初の2回は練習、本番は8回です。"],hyp:'単純な反応の速さ。差がつくとしても入口までで、上位帯では効かないかもしれません。',run:tReact},
+{id:'confirm',n:'ヒット確認',lo:750,hi:280,dir:-1,f:F,btn:['追撃'],how:["あなたの攻撃が当たって相手がのけぞったら、すぐに押してください。", "ガードされたら、押さずに我慢してください。", "最初の3回は練習、本番は16回です。"],hyp:'見分けてから押す、押さずに止まる力。値は正確さで割った反応時間です。',run:tConfirm},
+{id:'split',n:'意識配分',lo:1600,hi:400,dir:-1,f:F,btn:['めくり対空','返す','正面対空'],how:["相手が前から飛び込んできます。手前に落ちてくるなら、右の「正面対空」を押してください。","頭の上を越えて背中側に落ちる「めくり」なら、左の「めくり対空」を押してください。着地するまでに押します。", "たまに、赤く光る突進が来ます。そのときだけ、真ん中の「返す」を押してください。", "最初の4回は練習、本番は20回です。"],hyp:'他のことをしながら、まれな行動に対応する力。値は突進への反応時間を、対応できた割合で割ったものです。',run:tSplit},
+{id:'timing',n:'目押し',lo:80,hi:12,dir:-1,f:v=>`ばらつき ${v.toFixed(1)}ms`,btn:['押す'],how:["黒い線が、右へ動いていきます。", "赤いマスの真ん中に重なる瞬間に、押してください。", "線の速さは毎回変わります。最初の2回は練習、本番は10回です。"],hyp:'同じタイミングで押し続ける安定性。ばらつきを見るので、機器の一定の遅れは影響しません。',run:tTiming},
+{id:'range',n:'間合い',lo:20,hi:2,dir:-1,f:v=>`誤差 ${v.toFixed(1)}%`,btn:['届く','届かない'],how:["最初に、蹴りの長さが出ます。よく見て覚えてください。", "次に柱が立ちます。その蹴りが柱に届くかどうかを答えてください。", "制限時間は0.7秒です。遅れると不正解になるので、迷ったら直感で押してください。全部で16回です。"],hyp:'距離を一瞬で見切る力。技の長さの何%まで見分けられるかです。',run:tRange},
+{id:'read',n:'読み',lo:-20,hi:60,dir:1,f:v=>`${v.toFixed(0)}点`,btn:['グー','チョキ','パー'],how:["相手とじゃんけんを30回します。", "相手の出す手には、癖があります。癖を見抜いて、できるだけ多く勝ってください。", "癖は途中で変わります。急に勝てなくなったら、新しい癖を探してください。"],hyp:'相手の癖を見つけ、変化に合わせ直す力。じゃんけんで測ります。でたらめに押すと平均0点、癖を最初から知っていて約60点です。',run:tRead},
+{id:'learn',n:'初見対応',lo:25,hi:90,dir:1,f:v=>`正解 ${v.toFixed(0)}%`,btn:['1','2','3','4'],how:["見たことのない記号が6種類出ます。記号ごとに、正しいボタンが1から4のどれかに決まっています。", "最初は勘で押してください。間違えると、正しい番号が出ます。", "同じ記号が何度も出るので、番号を覚えて、正解を増やしてください。全部で30回です。"],hyp:'新しい対応を覚える速さ。「伸びる速さ」に最も近い項目です。',run:tLearn}];
+const RANK=['ルーキー','アイアン','ブロンズ','シルバー','ゴールド','プラチナ','ダイヤ','マスター'],AGE=['19歳以下','20代','30代','40代','50歳以上'],CTRL=['クラシック','モダン','両方'],GRIT=['まったく違う','やや違う','どちらでもない','やや当てはまる','とても当てはまる'];
+
+/* 保存 */
+const KEY='kgt1';let st={id:Math.random()*36**5|0,round:1,res:{},x:{},form:{},codes:[],dev:0,hz:60};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+if(st.v!=2){st.res={};st.x={};st.codes=[];st.v=2}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};save();
+
+/* ステージ */
+const cv=$('cv'),g=cv.getContext('2d');let W=0,H=0,S=1,scene=null,on=null,wt=null,dead=false,running=false,cur=0,last=0,dts=[];
+const size=()=>{const d=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;S=H/190;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)};
+const rz=new ResizeObserver(size);rz.observe(cv);
+const STOP={};
+function loop(t){requestAnimationFrame(loop);if(last&&t-last<200){dts.push(t-last);if(dts.length>90)dts.shift()}last=t;if(!W||!scene||document.hidden)return;
+ if(dead){const o=on,w=wt;on=wt=null;o&&o.no(STOP);w&&w.no(STOP);return}
+ scene(t);if(on){const o=on;on=null;o.ok(t)}
+ if(wt&&t>=wt.until){const w=wt;wt=null;w.ok(null)}}
+requestAnimationFrame(loop);
+const show=f=>new Promise((ok,no)=>{scene=f;on={ok,no}}),press=until=>new Promise((ok,no)=>{wt={ok,no,until}});
+const pause=async ms=>{const u=performance.now()+ms;while(await press(u));};
+const input=(k,ts)=>{if(!wt)return;const n=performance.now();if(!(Math.abs(n-ts)<1000))ts=n;const w=wt;wt=null;w.ok({k,t:ts})};
+const C={ink:'#1d1412',me:'#1546c9',op:'#8a2415',red:'#e5341d',line:'#d5c5bb',floor:'#dccdc3'};
+function room(grid=true){g.fillStyle='#efe6df';g.fillRect(0,0,W,H);const y=H*.84;g.fillStyle=C.floor;g.fillRect(0,y,W,H-y);g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();if(grid)for(let x=W/2%(H/8);x<W;x+=H/8){g.moveTo(x,0);g.lineTo(x,y)}if(grid)for(let q=y;q>0;q-=H/8){g.moveTo(0,q);g.lineTo(W,q)}g.stroke();g.fillStyle=C.ink;g.fillRect(0,y,W,2)}
+const P={idle:{h:[7,-112],n:[4,-95],p:[0,-54],a:[[16,-78],[30,-90]],b:[[-6,-74],[16,-82]],l:[[14,-30],[14,0]],r:[[-10,-30],[-22,0]]},
+rush:{h:[26,-104],n:[18,-90],p:[0,-54],a:[[34,-86],[62,-88]],b:[[4,-70],[-14,-62]],l:[[28,-34],[30,0]],r:[[-18,-30],[-42,0]]},
+hit:{h:[-26,-104],n:[-14,-92],p:[0,-54],a:[[2,-104],[16,-118]],b:[[-4,-72],[14,-62]],l:[[14,-32],[24,0]],r:[[-8,-28],[-12,0]]},
+guard:{h:[-2,-106],n:[-3,-90],p:[-4,-52],a:[[14,-84],[12,-112]],b:[[10,-72],[16,-96]],l:[[12,-28],[14,0]],r:[[-14,-28],[-26,0]]},
+jump:{h:[10,-112],n:[4,-96],p:[-4,-58],a:[[18,-92],[28,-108]],b:[[-14,-86],[-24,-100]],l:[[20,-46],[36,-26]],r:[[2,-34],[-18,-30]]},
+grab:{h:[14,-108],n:[10,-92],p:[0,-54],a:[[28,-94],[46,-98]],b:[[26,-78],[46,-78]],l:[[16,-30],[20,0]],r:[[-10,-30],[-26,0]]}};
+function man(x,dir,pose,col,o={}){const p=P[pose],s=S*(o.s||1),y=(o.y??H*.84),q=a=>[x+a[0]*dir*s,y+a[1]*s];
+ const ln=(pts,w,c)=>{g.strokeStyle=c;g.lineWidth=w*s;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach((a,i)=>g[i?'lineTo':'moveTo'](...q(a)));g.stroke()};
+ if(y>=H*.8){g.fillStyle='rgba(29,20,18,.18)';g.beginPath();g.ellipse(x,y+3*s,38*s,5*s,0,0,7);g.fill()}
+ const sh='#1d1412';ln([p.n,...p.b],12,sh);ln([p.p,...p.r],15,sh);ln([p.n,p.p],25,col);ln([p.p,...p.l],15,col);ln([[p.p[0]-9,p.p[1]],[p.p[0]+9,p.p[1]]],7,'#fff');ln([p.n,...p.a],12,col);
+ g.fillStyle=col;g.beginPath();g.arc(...q(p.h),13*s,0,7);g.fill();ln([[p.h[0]-11,p.h[1]-3],[p.h[0]+11,p.h[1]-3]],5,'#fff');g.fillStyle='#fff';const f=p.a[p.a.length-1];g.beginPath();g.arc(...q(f),7*s,0,7);g.fill()}
+function burst(x,y,r,c,n=12){g.fillStyle=c;g.beginPath();for(let i=0;i<n*2;i++){const a=i*Math.PI/n,d=i%2?r*.5:r;g[i?'lineTo':'moveTo'](x+Math.cos(a)*d,y+Math.sin(a)*d)}g.fill()}
+function say(t,sub){if(!t)return;g.textAlign='center';g.fillStyle=C.ink;g.font=`400 ${Math.min(26,W/16)}px "Dela Gothic One",sans-serif`;g.fillText(t,W/2,34);if(sub){g.font='700 15px "Zen Kaku Gothic New",sans-serif';g.fillText(sub,W/2,58)}}
+const mx=()=>W*.5-Math.min(W*.2,70*S),ox=()=>W*.5+Math.min(W*.2,70*S);
+const idle=(m,s)=>t=>{room();const b=Math.sin(t/260)*1.5;man(mx(),1,'idle',C.me,{y:H*.84+b*0});man(ox(),-1,'idle',C.op);say(m,s)};
+const rush=(m)=>()=>{room();burst(ox()-20*S,H*.44,78*S,C.red);man(mx(),1,'idle',C.me);man(ox()-14*S,-1,'rush',C.ink);say(m)};
+
+async function tReact(){const a=[];for(let i=0;i<10;){const pr=i<2;let t0=await show(idle(pr?'練習':`${i-1} / 8`));if(await press(t0+rnd(1200,3200))){await show(idle('早すぎます','光ってから押してください'));await pause(900);continue}
+ t0=await show(rush());const r=await press(t0+1000),d=r?r.t-t0:1000;if(d<100){await show(idle('早すぎます'));await pause(800);continue}
+ if(!pr)a.push(d);i++;await show(rush(r?F(d):'反応なし'));await pause(650)}return{v:med(a)}}
+
+async function tConfirm(){const seq=[1,0,1,...shuf([...Array(10).fill(1),...Array(6).fill(0)])],h=[];let ok1=0,fa=0;
+ for(let i=0;i<seq.length;){const pr=i<3,hit=seq[i];let t0=await show(idle(pr?'練習':`${i-2} / 16`));if(await press(t0+rnd(900,2000))){await show(idle('早すぎます'));await pause(700);continue}
+ const sc=m=>()=>{room();man(ox(),-1,hit?'hit':'guard',C.op);man(mx()+18*S,1,'rush',C.me);const x=ox()-22*S,y=H*.42;if(hit)burst(x,y,22*S,C.red,8);else{g.strokeStyle=C.me;g.lineWidth=6*S;g.beginPath();g.arc(x+18*S,y,30*S,Math.PI*.6,Math.PI*1.4);g.stroke()}say(m)};
+ t0=await show(sc());const r=await press(t0+700);if(!pr){if(hit&&r){ok1++;h.push(r.t-t0)}if(!hit&&r)fa++}i++;await show(sc(hit?(r?F(r.t-t0):'ヒットでした'):(r?'ガードでした':'よく止めた')));await pause(550)}
+ const acc=(ok1/10+1-fa/6)/2;return{v:h.length>4&&acc>.3?Math.min(1500,med(h)/acc):1500,x:`ガード時の誤反応 ${fa}/6回`}}
+
+async function tSplit(){const seq=[0,2,1,2];let main=shuf([...Array(7).fill(0),...Array(7).fill(2)]),gap=0;const slots=new Set();for(let b=0;b<6;b++)slots.add(1+b*3+(Math.random()*3|0));for(let i=0;i<20;i++)seq.push(slots.has(i)?1:main.pop()??pick([0,2]));
+ const a=[];let mok=0,mn=0,miss=0,bad=0;for(let i=0;i<seq.length;i++){const k=seq[i],pr=i<4,st0=W/2+Math.min(W*.38,125*S),base=m=>()=>{room();man(W/2,1,'idle',C.me);man(st0,-1,'idle',C.op);say(m)};await show(base(pr?'練習':`${i-3} / 20`));await pause(rnd(350,800));
+ let tj=1e15,fz=null,hitk=false;const sc=m=>t=>{if(tj>1e14)tj=t;room();if(k==1){burst(W/2+52*S,H*.44,60*S,C.red);man(W/2,1,'idle',C.me);man(W/2+Math.min(W*.3,72*S),-1,'rush',C.ink)}else{const q=Math.min(1,Math.max(0,((fz??t)-tj)/900)),ex=W/2+(k?48:-62)*S,x=st0+(ex-st0)*q;man(W/2,1,'idle',C.me);man(x,-1,'jump',C.op,{y:H*.84-Math.sin(Math.PI*q)*(k?46:66)*S,s:.85});if(fz&&hitk)burst(x,H*.84-Math.sin(Math.PI*q)*(k?46:66)*S-50*S,18*S,C.me,8)}say(m)};
+ const t0=await show(sc()),r=await press(t0+(k==1?1600:900)),good=r&&r.k==k;fz=r?Math.max(t0,r.t):t0+900;hitk=good;if(!pr){if(k==1){if(good)a.push(r.t-t0);else r?bad++:miss++}else{mn++;good&&mok++}}await show(sc(good?'':r?'違います':'遅い'));await pause(good?300:600)}
+ return{v:a.length?Math.min(3000,med(a)/(a.length/6)):3000,x:`突進に対応 ${a.length}/6回(押し間違い${bad}、時間切れ${miss})、対空の正解 ${Math.round(mok/mn*100)}%`}}
+
+async function tTiming(){const e=[],sp=[850,850,...shuf([700,700,700,900,900,900,900,1100,1100,1100])];
+ for(let i=0;i<sp.length;i++){const pr=i<2,d=sp[i],n=20,k=15,x0=W*.06,cw=W*.88/n,y=H*.52,h=cw*1.5,tx=x0+(k+.5)*cw;let t0=0,stop=null;
+ const sc=m=>t=>{room();man(W*.28,1,'idle',C.me);man(W*.72,-1,'idle',C.op);g.fillStyle='rgba(239,230,223,.8)';g.fillRect(0,y-h*.6,W,h*2.2);for(let j=0;j<n;j++){g.fillStyle=j==k?C.red:'#b9a69b';g.fillRect(x0+j*cw+1.5,y,cw-3,h)}const q=stop??(t0?t-t0:0);g.fillStyle=C.ink;g.fillRect(x0+(tx-x0)*q/d-2.5,y-h*.35,5,h*1.7);say(m)};
+ await show(sc(pr?'練習':`${i-1} / 10`));await pause(rnd(500,1000));t0=1e15;t0=await show(t=>{t0=t;sc(pr?'練習':`${i-1} / 10`)(t);scene=sc(pr?'練習':`${i-1} / 10`)});
+ const r=await press(t0+d+300),x=r?r.t-t0-d:null;stop=r?r.t-t0:d+300;if(!pr)e.push(x);await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
+ const v=e.map(x=>x==null?300:Math.max(-300,x)),m=mean(v);if(v.filter(x=>Math.abs(x)>=300).length>2)return{v:300,x:'大きく外れた回が多く、測定できていません'};return{v:Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)),x:`平均 ${Math.abs(m).toFixed(0)}ms ${m<0?'早い':'遅い'}`}}
+
+async function tRange(){let d=.2,run=0,late=0;const log=[],R=()=>W*.36;
+ const sc=(x,gap,kick,m,s)=>()=>{room(false);const y=H*.84,hy=y-54*S;man(x,1,'idle',C.me);if(kick){g.lineCap='butt';g.strokeStyle=C.me;g.lineWidth=14*S;g.beginPath();g.moveTo(x,hy);g.lineTo(x+R(),hy);g.stroke();g.fillStyle='#fff';g.fillRect(x+R()-12*S,hy-7*S,12*S,14*S)}if(gap!=null){g.fillStyle=C.op;g.fillRect(x+gap,y-120*S,26*S,120*S);g.fillStyle='#fff';g.fillRect(x+gap,y-70*S,26*S,8*S)}say(m,s)};
+ await show(sc(W*.25,null,1,'この長さを覚えてください'));await pause(3500);
+ for(let i=0;i<16;i++){const yes=Math.random()<.5,x=W*rnd(.12,.4),gap=R()*(1+(yes?-d:d));await show(sc(x,null,0,`${i+1} / 16`));await pause(450);let t0=await show(sc(x,gap,0,`${i+1} / 16`)),r=await press(t0+700);if(!r)late++;
+ const ok=r&&(r.k==0)==yes;log.push(d);await show(sc(x,gap,1,ok?'正解':r?'不正解':'時間切れ'));await pause(750);if(ok){if(++run==2){d=Math.max(.008,d*.72);run=0}}else{d=Math.min(.3,d/.72);run=0}}
+ return{v:Math.exp(mean(log.slice(-8).map(Math.log)))*100,x:`時間切れ ${late}回`}}
+
+function hand(k,x,y,c,win){g.fillStyle='#fff';g.beginPath();g.arc(x,y,31*S,0,7);g.fill();if(win){g.strokeStyle=C.red;g.lineWidth=5*S;g.stroke()}g.strokeStyle=g.fillStyle=c;g.lineCap='round';g.lineWidth=5.5*S;const f=k==0?[]:k==1?[-.35,.35]:[-1.15,-.5,-.12,.25,.62];f.forEach(a=>{g.beginPath();g.moveTo(x,y+7*S);g.lineTo(x+Math.sin(a)*27*S,y+7*S-Math.cos(a)*27*S);g.stroke()});g.beginPath();g.ellipse(x,y+(k?9:0)*S,(k?11:16)*S,(k?11:14)*S,0,0,7);g.fill();if(!k){g.strokeStyle='#fff';g.lineWidth=2*S;for(let i=-1;i<2;i++){g.beginPath();g.moveTo(x+i*7*S,y-10*S);g.lineTo(x+i*7*S,y);g.stroke()}}}
+async function tRead(){let score=0,cp=pick([0,1,2]),pl=pick([0,1,2]);const N=T[5].btn,ph=[0,0,0],hab=shuf([0,1,2]),fav=pick([0,1,2]);
+ for(let i=0;i<30;i++){const b=i/10|0,h=hab[b],want=h==0?fav:h==1?(cp+1)%3:(pl+2)%3,c=Math.random()<(h==0?.7:.75)?want:pick([0,1,2].filter(x=>x!=want));
+ const t0=await show(idle(`${i+1} / 30`,`相手の癖は? 合計 ${score}`));let r=null;while(!r){r=await press(t0+20000);if(!r)await show(idle('選んでください',`合計 ${score}`))}
+ const w=r.k==c?0:(r.k+1)%3==c?1:-1;score+=w;ph[b]+=w;pl=r.k;cp=c;
+ await show(()=>{room();const u=Math.min(W*.33,125*S);man(W/2-u,1,w<0?'hit':'idle',C.me);man(W/2+u,-1,w>0?'hit':'idle',C.op);hand(pl,W/2-34*S,H*.56,C.me,w>0);hand(c,W/2+34*S,H*.56,C.op,w<0);say(w>0?'勝ち':w<0?'負け':'あいこ',`あなた ${N[pl]}、相手 ${N[c]}`)});await pause(850)}
+ return{v:score/30*100,x:`癖ごとの得点 ${ph.map(p=>Math.round(p/10*100)).join('、')}`}}
+
+function glyph(i,x,y,r){g.strokeStyle=g.fillStyle=C.ink;g.lineWidth=r*.2;g.lineCap=g.lineJoin='round';const L=(...p)=>{g.beginPath();p.forEach((a,j)=>g[j?'lineTo':'moveTo'](x+a[0]*r,y+a[1]*r));g.stroke()},O=(a,b,q)=>{g.beginPath();g.arc(x+a*r,y+b*r,q*r,0,7);g.stroke()};
+ [()=>{O(0,0,.8);L([-.8,0],[.8,0])},()=>L([-.9,.7],[0,-.9],[.9,.7],[-.9,.7]),()=>{L([-.8,-.8],[.8,.8]);L([.8,-.8],[-.8,.8])},()=>L([-.9,.6],[-.4,-.6],[.1,.6],[.6,-.6],[.9,.4]),()=>{L([-.5,-.9],[-.5,.9]);L([.5,-.9],[.5,.9]);L([-.5,0],[.5,0])},()=>{O(-.4,0,.45);O(.4,0,.45)},()=>{L([0,-.95],[.8,0],[0,.95],[-.8,0],[0,-.95]);O(0,0,.12)},()=>{L([-.8,-.7],[.8,-.7],[-.8,.7],[.8,.7])}][i]()}
+async function tLearn(){const map=shuf([0,1,2,3,...shuf([0,1,2,3]).slice(0,2)]),bl=[];let ok=0,lastg=-1;for(let b=0;b<5;b++){let o;do o=shuf([0,1,2,3,4,5]);while(o[0]==lastg);lastg=o[5];let c=0;
+ for(let j=0;j<6;j++){const k=o[j],sc=(m,s)=>()=>{room();man(W*.14,1,'idle',C.me,{s:.8});g.fillStyle='#fff';g.beginPath();g.arc(W/2,H*.55,H*.27,0,7);g.fill();glyph(k,W/2,H*.55,H*.16);say(m,s)};
+ const t0=await show(sc(`${b*6+j+1} / 30`,b?'':'番号を覚えよう')),r=await press(t0+2500),good=r&&r.k==map[k];good&&(ok++,c++);await show(sc(good?'正解':r?'不正解':'時間切れ',good?'':`正しくは ${map[k]+1}`));await pause(good?400:1100)}bl.push(c)}
+ return{v:ok/30*100,x:`6回ごとの正解数 ${bl.join('→')}`}}
+
+/* 入力 */
+const KM={1:[['Space','KeyF','KeyJ','Enter']],2:[['KeyF','ArrowLeft'],['KeyJ','ArrowRight']],3:[['KeyF','ArrowLeft'],['Space','ArrowDown'],['KeyJ','ArrowRight']],4:[['KeyD','Digit1'],['KeyF','Digit2'],['KeyJ','Digit3'],['KeyK','Digit4']]},KL={1:['スペース'],2:['F','J'],3:['F','スペース','J'],4:['D','F','J','K']};
+addEventListener('keydown',e=>{if(!running)return;if(e.code=='Escape'){dead=true;return}const n=T[cur].btn.length,k=KM[n].findIndex(a=>a.includes(e.code));if(k<0)return;e.preventDefault();if(e.repeat)return;st.dev=0;input(k,e.timeStamp)});
+const ptr=e=>{st.dev=e.pointerType=='mouse'?2:1};
+$('pads').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&running){e.preventDefault();ptr(e);input(+b.dataset.k,e.timeStamp)}});
+cv.addEventListener('pointerdown',e=>{if(running&&T[cur].btn.length==1){e.preventDefault();ptr(e);input(0,e.timeStamp)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(running)dead=true}});
+
+function pads(){const b=T[cur].btn;$('pads').innerHTML=running?b.map((l,i)=>`<button type="button" tabindex="-1" data-k="${i}">${l}<small>${KL[b.length][i]}キー</small></button>`).join(''):''}
+function list(){$('list').innerHTML=T.map((t,i)=>`<li><button data-i="${i}" ${i==cur?'aria-current="true"':''} ${running?'disabled':''}><span>${t.n}</span><span>${t.id in st.res?t.f(st.res[t.id]):'未測定'}</span></button></li>`).join('')}
+function panel(msg){const t=T[cur],done=t.id in st.res,nx=T.findIndex(x=>!(x.id in st.res));pads();list();
+ if(running){$('panel').innerHTML='<button id="stop">中断する</button>';$('stop').onclick=()=>dead=true;return}
+ $('panel').innerHTML=`<h2>${t.n}${done?':'+t.f(st.res[t.id]):''}</h2><p>${msg||(done?esc(st.x[t.id]||''):'最初に音声と文字で、やり方を説明します。')}</p><div class="row">${done?(nx>=0?`<button class="go" id="nx">次へ:${T[nx].n}</button>`:'<button class="go" id="fin">腕前を申告して結果を見る</button>'):'<button class="go" id="br">説明を聞く</button>'}</div>`;
+ if($('br'))$('br').onclick=brief;if($('nx'))$('nx').onclick=()=>{cur=nx;panel();brief();cv.scrollIntoView({block:'nearest'})};if($('fin'))$('fin').onclick=()=>{location.hash='result'}}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b&&!running){hush();cur=+b.dataset.i;panel();cv.scrollIntoView({block:'nearest'})}};
+/* 音声案内: iPhoneではタップの中で読み上げを始める必要がある */
+const syn=window.speechSynthesis;let us=[],talk=0;const hush=()=>{talk++;try{syn?.cancel()}catch(e){}};
+function speak(){hush();const id=talk,li=[...document.querySelectorAll('#say li')],mark=i=>li.forEach((l,j)=>l.classList.toggle('on',j==i));mark(-1);if(st.mute)return;let on=false;const fail=()=>{if(id==talk&&!on&&$('vm'))$('vm').textContent='音声が出ないときは、消音モードと音量を確認してください。文字の説明だけでも測れます。'};
+ try{const v=syn.getVoices().find(v=>/^ja/i.test(v.lang));us=[T[cur].n+'。',...T[cur].how].map((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang='ja-JP';if(v)u.voice=v;u.rate=1.08;u.onstart=()=>{if(id==talk){on=true;mark(i-1)}};u.onend=()=>{if(id==talk&&i==T[cur].how.length)mark(-1)};syn.speak(u);return u})}catch(e){}setTimeout(fail,2500)}
+function brief(){const t=T[cur];$('panel').innerHTML=`<h2>${t.n}</h2><ul id="say">${t.how.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="go" id="st" disabled>読んでから始める</button><button id="rep">もう一度聞く</button><button id="mu"></button></div><p class="sub" id="vm" role="status"></p>`;
+ const b=$('st'),m=()=>{$('mu').textContent=st.mute?'音声を入れる':'音声を切る';$('rep').hidden=!!st.mute};m();b.onclick=start;$('rep').onclick=speak;$('mu').onclick=()=>{st.mute=!st.mute;save();m();speak()};setTimeout(()=>{b.disabled=false;b.textContent='始める'},4000);speak()}
+const live=()=>{const m=med(dts);return m>0?1000/m:60};
+async function start(e,force){hush();if(live()<50&&!force){$('panel').innerHTML=`<h2>画面の更新が遅くなっています</h2><p>今は毎秒約${Math.round(live())}コマです。スマホの低電力モードを切るか、PCで開いてください。このまま測ると値が悪く出やすく、相関の集計にも入りません。</p><div class="row"><button class="go" id="st">もう一度確認して始める</button><button id="fc2">このまま測る</button></div>`;$('st').onclick=start;$('fc2').onclick=()=>start(null,true);return}
+document.activeElement?.blur();running=true;dead=false;panel();cv.scrollIntoView({block:'start'});let msg='';
+ try{await show(idle('用意',T[cur].n));await pause(1200);const r=await T[cur].run();const q=Math.round(live());st.hz=T.some(t=>t.id in st.res)?Math.min(st.hz,q):q;st.res[T[cur].id]=Math.round(r.v*10)/10;st.x[T[cur].id]=r.x||'';save()}catch(e){if(e!==STOP)console.error(e);msg='中断しました。もう一度最初から測ります。'}
+ running=false;dead=false;scene=idle();panel(msg)}
+
+/* 申告と結果コード */
+$('rank').innerHTML='<option value="">選ぶ</option>'+RANK.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('age').innerHTML='<option value="">選ぶ</option>'+AGE.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('ctrl').innerHTML=CTRL.map((x,i)=>`<option value="${i}">${x}</option>`).join('');$('grit').innerHTML='<option value="">選ぶ</option>'+GRIT.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+const FF=['rank','mr','hours','years','age','ctrl','grit'];FF.forEach(k=>{if(st.form[k]!=null)$(k).value=st.form[k]});
+$('form').onsubmit=e=>e.preventDefault();$('form').oninput=()=>{FF.forEach(k=>st.form[k]=$(k).value);save();result()};
+const LIM={mr:4000,hours:60000,years:45};
+const chk=a=>a.reduce((s,x)=>(s*31+x+7)%46649,1);
+const enc=o=>{const a=[o.id,o.round,o.day,o.rank,o.mr,o.hours,o.years,o.age,o.ctrl,o.grit,o.dev,o.hz,...T.map(t=>Math.round(o[t.id]*10)+1000)];return'KG2-'+[...a,chk(a)].map(x=>x.toString(36)).join('-')};
+const dec=s=>{const a=s.toLowerCase().split('-').slice(1).map(x=>parseInt(x,36));if(!/^kg2-/i.test(s)||a.length!=20||a.some(isNaN)||chk(a.slice(0,19))!=a[19])return null;const o={};['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz'].forEach((k,i)=>o[k]=a[i]);T.forEach((t,i)=>o[t.id]=(a[12+i]-1000)/10);return o.rank<8&&o.mr<=4000&&o.hours<=60000&&o.years<=45&&o.age<5&&o.grit<5&&o.dev<3&&T.every(t=>o[t.id]>=-100&&o[t.id]<=3000)?o:null};
+function mine(){const f=st.form,n=T.filter(t=>!(t.id in st.res)).map(t=>t.n);if(n.length)return{e:'未測定:'+n.join('、')};
+ const bad=[['rank','ランク'],...(f.rank==7?[['mr','MR']]:[]),['hours','プレイ時間'],['years','格ゲー歴'],['age','年代'],['grit','練習の質問']].filter(([k])=>f[k]==null||f[k]===''||!(+f[k]>=0)||+f[k]>(LIM[k]||99)||(k=='mr'&&+f.mr<1));if(bad.length)return{e:'入力を確認してください:'+bad.map(x=>x[1]).join('、')};
+ const o={id:st.id,round:st.round,day:Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5),dev:st.dev,hz:st.hz};FF.forEach(k=>o[k]=Math.round(+f[k]||0));if(o.rank!=7)o.mr=0;T.forEach(t=>o[t.id]=st.res[t.id]);return{o}}
+function result(){$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&st.form.rank!=7;const rs=rows(),big=rs.length>=20;
+ $('note').textContent=big?`集まった${rs.length}人の中での位置です。`:'目盛りは測定できる範囲を示します。平均や合格点ではありません。20人分のデータを取り込むと、集団の中での位置に変わります。';
+ $('mine').innerHTML=T.map(t=>{const v=st.res[t.id],has=v!=null;let p=has?Math.max(3,Math.min(100,(v-t.lo)/(t.hi-t.lo)*100)):0,x='';if(has&&big){p=rs.filter(r=>(v-r[t.id])*t.dir>0).length/rs.length*100;x=` 上位${Math.max(1,Math.round(100-p))}%`}return`<div class="m"><div><span>${t.n}</span><span>${has?t.f(v)+x:'未測定'}</span></div><div class="tr"><i style="width:${p}%"></i></div><div class="sub">${esc(st.x[t.id]||'')}</div></div>`}).join('');
+ const m=mine();$('code').textContent=m.o?enc(m.o):m.e;$('copy').disabled=!m.o;$('copy').style.opacity=m.o?1:.5}
+const cp=async(s,el,ok)=>{try{await navigator.clipboard.writeText(s);el.textContent=ok}catch(e){el.textContent='コピーできませんでした。文字を選択してコピーしてください。'}};
+$('copy').onclick=()=>{const{o}=mine();if(o)cp(`格ゲー才能測定\n${T.map(t=>t.n+' '+t.f(o[t.id])).join('\n')}\n${enc(o)}`,$('cmsg'),'コピーしました。')};
+let sure=0;$('again').onclick=()=>{if(!sure){sure=1;$('again').textContent='本当に消して測り直す';setTimeout(()=>{sure=0;$('again').textContent='全部測り直す'},4000);return}sure=0;$('again').textContent='全部測り直す';const m=mine();if(m.o){const c=enc(m.o);if(!st.codes.includes(c))st.codes.push(c)}st.round++;st.res={};st.x={};cur=0;save();panel();location.hash='measure'};
+
+/* 統計 */
+const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=[];for(let i=0;i<o.length;){let j=i;while(j<o.length&&o[j][0]===o[i][0])j++;for(let k=i;k<j;k++)r[o[k][1]]=(i+j+1)/2;i=j}return r};
+const cor=(a,b)=>{const x=mean(a),y=mean(b);let p=0,q=0,s=0;a.forEach((v,i)=>{p+=(v-x)*(b[i]-y);q+=(v-x)**2;s+=(b[i]-y)**2});return q&&s?p/Math.sqrt(q*s):0};
+function resid(y,X){const n=y.length,z=a=>{const m=mean(a),s=Math.sqrt(mean(a.map(v=>(v-m)**2)));return s?a.map(v=>(v-m)/s):null};X=X.map(z).filter(Boolean);const m=mean(y),yc=y.map(v=>v-m),k=X.length,A=X.map((a,i)=>[...X.map((b,j)=>a.reduce((s,v,q)=>s+v*b[q],0)+(i==j?1e-6*n:0)),a.reduce((s,v,q)=>s+v*yc[q],0)]);
+ for(let i=0;i<k;i++){let p=i;for(let j=i;j<k;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];for(let j=0;j<k;j++)if(j!=i){const f=A[j][i]/A[i][i];for(let c=i;c<=k;c++)A[j][c]-=f*A[i][c]}}
+ const b=A.map((r,i)=>r[k]/r[i]);return yc.map((v,q)=>v-b.reduce((s,w,i)=>s+w*X[i][q],0))}
+const ss=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)},adj=(y,X)=>1-(ss(resid(y,X))/(y.length-X.length-1))/(ss(y)/(y.length-1));
+const skill=o=>o.rank==7?1000+o.mr:o.rank,good=(o,t)=>t.id=='grit'?o.grit:o[t.id]*t.dir;
+const Q=[...T,{id:'grit',n:'練習を続ける',dir:1,f:v=>GRIT[v]||''}];
+
+let demo=null,sel='read';
+function mk(){let s=7;const u=()=>(s=(s*16807)%2147483647)/2147483647,z=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(6.2832*u());return Array.from({length:150},(_,i)=>{const h=z(),a=T.map(z),gr=z(),sk=.5*h+.35*a[5]+.3*a[6]+.2*a[2]+.15*a[1]+.25*gr+.65*z(),o={id:-i-1,round:1,day:0,rank:sk<-1.1?Math.max(3,Math.round(6+sk)):7,mr:Math.round(1560+sk*130),hours:Math.round(Math.exp(6.9+.7*h)),years:Math.max(0,Math.round(5+5*z())),age:Math.min(4,Math.max(0,Math.round(1.7+z()))),ctrl:0,grit:Math.min(4,Math.max(0,Math.round(2.4+gr))),dev:u()<.7?0:1,hz:60};
+ const mid=[255,400,560,30,6,25,62],sd=[-24,-50,-80,-9,-2,13,11];T.forEach((t,j)=>o[t.id]=Math.max(1,mid[j]+sd[j]*a[j]));return o})}
+function rows(){const m=new Map(),a=st.codes.map(dec).filter(Boolean),me=mine().o;if(me)a.push(me);a.forEach(o=>{const p=m.get(o.id);if(!p||o.round<p.round||(o.round==p.round&&o.day>p.day))m.set(o.id,o)});return[...m.values()]}
+let pts=[],yl='';
+function data(){const real=rows();if(real.length>=10)demo=null;let a=demo||real;$('demo').hidden=!demo;$('dem').textContent=demo?'架空データを閉じる':'架空データで画面を試す';
+ if($('flt').value=='m')a=a.filter(o=>o.rank==7);if($('fdev').value!='a')a=a.filter(o=>o.dev==$('fdev').value);const all=a.length;a=a.filter(o=>o.hz>=50);const n=a.length,lowq=all-n,part=$('kind').value=='p',en=n>=10;$('an').hidden=!en;
+ $('dn').textContent=en?`${n}人で計算。${n<130?'人数が少ないうちは、誤差の幅を優先して見てください。':''}`:`この条件のデータは${n}人です。10人から表示し、130人ほどで傾向を判断できるようになります。`;if(lowq)$('dn').textContent+=`画面の更新が遅い測定${lowq}件は除いています。`;if(!en)return;
+ const y=rk(a.map(skill)),cov=[rk(a.map(o=>o.hours)),rk(a.map(o=>o.years)),a.map(o=>o.age)],yr=resid(y,cov);
+ const R=Q.map(t=>{const x=rk(a.map(o=>good(o,t))),r=Math.max(-.99,Math.min(.99,part?cor(resid(x,cov),yr):cor(x,y))),se=2.73*1.06/Math.sqrt(n-3-(part?3:0)),lo=Math.tanh(Math.atanh(r)-se),hi=Math.tanh(Math.atanh(r)+se);return{t,r,lo,hi,sig:lo>0||hi<0}}).sort((p,q)=>q.r-p.r),px=v=>(v+1)*50;
+ $('fc').innerHTML=R.map(q=>`<button data-t="${q.t.id}" class="${q.sig?'sig':''}" aria-pressed="${q.t.id==sel}"><span>${q.t.n}</span><span class="ax"><i style="left:${px(q.lo)}%;width:${px(q.hi)-px(q.lo)}%"></i><b style="left:${px(q.r)}%"></b></span><span>${q.r<0?'−':'+'}${Math.abs(q.r).toFixed(2)}</span></button>`).join('');
+ const t=Q.find(q=>q.id==sel),mo=$('flt').value=='m';$('sct').textContent=`${demo?'架空データ:':''}${t.n}と${mo?'MR':'強さの順位'}`;yl=mo?'MR':'強さの順位(上ほど強い)';pts=a.map((o,i)=>[good(o,t)+(t.id=='grit'?((i*37%100)/100-.5)*.4:0),mo?o.mr:y[i]]);draw();
+ const sp=n>=40;$('split').hidden=$('splitk').hidden=!sp;if(!sp){$('splitn').textContent='40人から表示します。';return}
+ const c=v=>Math.max(0,Math.min(1,v)),b=c(adj(y,cov)),f=Math.max(b,c(adj(y,[...cov,...Q.map(q=>rk(a.map(o=>good(o,q))))]))),pr=[[b,'練習量、格ゲー歴、年代','#1546c9'],[f-b,'測定した能力と継続の上乗せ','#d62e17'],[1-f,'まだ説明できない分','#6a5550']];
+ $('split').innerHTML=pr.map(p=>`<div style="width:${p[0]*100}%;background:${p[2]}">${p[0]>.08?Math.round(p[0]*100)+'%':''}</div>`).join('');$('splitk').innerHTML=pr.map(p=>`<span><i style="background:${p[2]}"></i>${p[1]} ${Math.round(p[0]*100)}%</span>`).join('');$('splitn').textContent='順位に直した重回帰(自由度調整済み決定係数)による推定です。説明できない分には、測っていない能力、環境、申告の誤差が含まれ、そのまま才能とは呼べません。'}
+function draw(){const s=$('sc'),w=s.clientWidth,h=320;if(!w||!pts.length)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);const X=pts.map(p=>p[0]),Y=pts.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y),fx=v=>50+(v-a)/(b-a||1)*(w-66),fy=v=>h-34-(v-c)/(d-c||1)*(h-64),mxx=mean(X),my=mean(Y),k=pts.reduce((q,p)=>q+(p[0]-mxx)*(p[1]-my),0)/(X.reduce((q,v)=>q+(v-mxx)**2,0)||1);
+ s.innerHTML=`<path d="M50 24V${h-34}H${w-10}" fill="none" stroke="var(--line)"/><text x="0" y="14">${yl}</text><text x="44" y="${h-36}" text-anchor="end">${Math.round(c)}</text><text x="44" y="34" text-anchor="end">${Math.round(d)}</text><text x="50" y="${h-12}">苦手</text><text x="${w-10}" y="${h-12}" text-anchor="end">得意</text>`+pts.map(p=>`<circle cx="${fx(p[0]).toFixed(1)}" cy="${fy(p[1]).toFixed(1)}" r="4.5" fill="var(--blue)" fill-opacity=".55"/>`).join('')+`<clipPath id="cl"><rect x="50" y="24" width="${w-60}" height="${h-58}"/></clipPath><line clip-path="url(#cl)" x1="${fx(a)}" y1="${fy(my+k*(a-mxx))}" x2="${fx(b)}" y2="${fy(my+k*(b-mxx))}" stroke="var(--red)" stroke-width="3"/>`}
+const ro=new ResizeObserver(draw);ro.observe($('sc'));
+$('fc').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.t;data();$('fc').querySelector(`[data-t=${sel}]`).focus({preventScroll:true})}};['flt','fdev','kind'].forEach(i=>$(i).onchange=data);
+$('add').onclick=()=>{const c=$('paste').value.match(/KG2(?:-[0-9a-z]+){20}/gi)||[];let ok=0,ng=0,du=0;c.forEach(x=>{x='KG2'+x.slice(3).toLowerCase();if(!dec(x))ng++;else if(st.codes.includes(x))du++;else{st.codes.push(x);ok++}});save();if(ok)$('paste').value='';$('dmsg').textContent=c.length?`${ok}件を取り込みました。${du?`重複${du}件。`:''}${ng?`読めないコード${ng}件。`:''}`:'コードが見つかりません。「KG2-」で始まる文字列を貼ってください。';demo=null;data()};
+$('dem').onclick=()=>{demo=demo?null:mk();$('dmsg').textContent='';if(demo&&rows().length>=10){demo=null;$('dmsg').textContent='実データが10人以上あるため、架空データは表示しません。'}data();if(demo)$('dh').scrollIntoView()};
+$('csv').onclick=()=>{const k=['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz',...T.map(t=>t.id)],a=rows();if(!a.length){$('dmsg').textContent='まだデータがありません。';return}cp([k.join(),...a.map(o=>k.map(x=>o[x]).join())].join('\n'),$('dmsg'),`${a.length}人分をコピーしました。`)};
+let sc2=0;$('clr').onclick=()=>{if(!sc2){sc2=1;$('clr').textContent='本当に消す';setTimeout(()=>{sc2=0;$('clr').textContent='集めたデータを消す'},4000);return}sc2=0;$('clr').textContent='集めたデータを消す';st.codes=[];save();$('dmsg').textContent='消しました。';data()};
+
+/* 画面切り替え */
+$('hyp').innerHTML=T.map(t=>`<dt>${t.n}</dt><dd>${t.hyp}</dd>`).join('');
+const V=['measure','result','data','about'];
+function route(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'measure';if(v!='measure'){hush();if(running)dead=true}V.forEach(x=>$('v-'+x).hidden=x!=v);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v=='result')result();if(v=='data')data();if(v=='measure')size()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+const h=window.claude?.hot;h?.snapshot?.(()=>({paste:$('paste').value}));const boot=d=>{if(d?.paste)$('paste').value=d.paste};h?.ready?h.ready(boot):boot(h?.data);
+scene=idle();cur=Math.max(0,T.findIndex(t=>!(t.id in st.res)));panel();route();
+}
+</script>
+</body></html>
