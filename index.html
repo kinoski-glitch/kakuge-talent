@@ -212,13 +212,13 @@ async function tSplit(){const seq=[2,1,0,2],main=shuf([...Array(7).fill(1),...Ar
  const m=[...a[1],...a[2]],n=a[0].length,acc=(m.length/14+n/6)/2;return{v:n&&m.length?Math.min(3000,(med(m)+med(a[0]))/2/acc):3000,x:`${n&&m.length?`実際の反応 突進${F(med(a[0]))}、それ以外${F(med(m))}。`:''}突進 ${n}/6回、それ以外 ${m.length}/14回に正解(押し間違い${bad}、時間切れ${miss})`}}
 
 /* 線は、描画の混み具合に左右されないようCSSの移動(Web Animations)で動かす。動く幅は、広い画面でも560pxまで */
-async function tTiming(){/* 線は押しても止めない。画面の更新はページの処理より先に進むので、止めると行き過ぎてから戻って見える。押した位置には印を描く */
+async function tTiming(){/* 線は押しても止めない。画面の更新はページの処理より先に進むので、止めると行き過ぎてから戻って見える。押した位置には▼だけを描く(線と同じ形の印や、線を薄くする演出は、線が戻ったように見える) */
  const e=[],bar=$('bar'),sp=[670,670,...shuf([520,520,520,670,670,670,670,820,820,820])];let an=null;
  try{for(let i=0;i<sp.length;i++){const pr=you=i<2,d=sp[i],n=20,k=15,w=Math.min(W,560),x0=(W-w)/2+w*.06,cw=w*.88/n,y=H*.52,h=Math.min(cw*1.5,H*.2),tx=x0+(k+.5)*cw,at=q=>`translateX(${x0+(tx-x0)*q/d-2.5}px)`,no=pr?'練習':`${i-1} / 10`;let done=false,mark=null;
- const sc=m=>()=>{room();man(W/2-w*.22,1,done?'rush':'idle',C.me);g.fillStyle='rgba(239,230,223,.8)';g.fillRect(0,y-h*.6,W,h*2.2);for(let j=0;j<n;j++){g.fillStyle=j==k?C.red:'#b9a69b';g.fillRect(x0+j*cw+1.5,y,cw-3,h)}if(mark!=null){g.fillStyle=C.ink;g.fillRect(mark-2.5,y-h*.35,5,h*1.7);g.beginPath();g.moveTo(mark,y-h*.3);g.lineTo(mark-7*S,y-h*.3-11*S);g.lineTo(mark+7*S,y-h*.3-11*S);g.fill()}say(m)};
- bar.hidden=true;an?.cancel();bar.style.top=y-h*.35+'px';bar.style.height=h*1.7+'px';bar.style.transform=at(0);bar.style.opacity=1;await show(sc(no));bar.hidden=false;await pause(rnd(500,1000));
+ const sc=m=>()=>{room();man(W/2-w*.22,1,done?'rush':'idle',C.me);g.fillStyle='rgba(239,230,223,.8)';g.fillRect(0,y-h*.6,W,h*2.2);for(let j=0;j<n;j++){g.fillStyle=j==k?C.red:'#b9a69b';g.fillRect(x0+j*cw+1.5,y,cw-3,h)}if(mark!=null){g.fillStyle=C.me;g.beginPath();g.moveTo(mark,y-h*.42);g.lineTo(mark-7*S,y-h*.42-11*S);g.lineTo(mark+7*S,y-h*.42-11*S);g.fill()}say(m)};
+ bar.hidden=true;an?.cancel();bar.style.top=y-h*.35+'px';bar.style.height=h*1.7+'px';bar.style.transform=at(0);await show(sc(no));bar.hidden=false;await pause(rnd(500,1000));
  const t0=await show(t=>{scene=sc(no);scene(t);an=bar.animate([{transform:at(0)},{transform:at(d+300)}],{duration:d+300,easing:'linear',fill:'forwards'});an.startTime=t;an.onfinish=()=>bar.hidden=true});
- const r=await press(t0+d+300),x=r?r.t-t0-d:null;done=true;bar.style.opacity=.25;if(r)mark=x0+(tx-x0)*Math.max(0,r.t-t0)/d;if(!pr)e.push(x);se(x==null?'ng':Math.abs(x)<17?'hit':'tap');await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
+ const r=await press(t0+d+300),x=r?r.t-t0-d:null;done=true;if(r)mark=x0+(tx-x0)*Math.max(0,r.t-t0)/d;if(!pr)e.push(x);se(x==null?'ng':Math.abs(x)<17?'hit':'tap');await show(sc(x==null?'押せていません':Math.abs(x)<9?'ぴったり':`${Math.abs(x).toFixed(0)}ms ${x<0?'早い':'遅い'}`));await pause(750)}
  }finally{an?.cancel();bar.hidden=true}
  const v=e.map(x=>x==null?300:Math.max(-300,x)),m=mean(v);if(v.filter(x=>Math.abs(x)>=300).length>2)return{v:300,x:'大きく外れた回が多く、測定できていません'};return{v:Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1)),x:(q=>`平均 ${Math.abs(q).toFixed(0)}ms ${q<0?'早い':'遅い'}`)(mean(e.filter(q=>q!=null)))}}
 
