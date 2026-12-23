@@ -20,7 +20,7 @@ button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.3;min-he
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,select,textarea{font-family:inherit;font-size:16px;line-height:1.4;width:100%;min-height:46px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
-a.go{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border-radius:4px;background:var(--red);color:#fff;text-decoration:none}.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
+a.go{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border-radius:4px;background:var(--red);color:#fff;text-decoration:none}a.ln{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none}.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
@@ -77,8 +77,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <div id="join" hidden><h3>調査に参加</h3><p class="sub">測定値と、上で入力した年代、ランク、MR、プレイ時間など、結果コードの中身を作者に送ります。名前やXのアカウントは送りません。公開するのは集計結果だけです。ただし、結果コードを自分でXに投稿すると、その内容は誰でも読めます。</p>
 <div class="row"><button class="go" id="send">調査に送る</button><button id="forget" hidden>送ったデータを消す</button></div><p class="sub" id="smsg" role="status"></p></div>
 <h3>納得いったら報告</h3><p class="sub" id="pmsg"></p>
-<label class="ck" id="wcl"><input type="checkbox" id="wc"><span>結果コードを付けて調査に参加する(年代、プレイ時間、MRなども公開されます)</span></label>
-<div class="row"><a class="go" id="xp" target="_blank" rel="noopener">この結果をXで報告</a><button id="img">結果画像を保存</button><button id="copy">投稿文をコピー</button><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
+<div class="row"><button class="go" id="xi">画像付きでXに投稿</button><button id="img">画像を保存</button><a id="xp" class="ln" target="_blank" rel="noopener">文だけで投稿</a><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
 </div></section>
 
 <style>
@@ -355,17 +354,22 @@ async function card(){const j=judge();$('cardbox').hidden=$('img').hidden=!j;if(
  X('暫定基準によるお楽しみの判定  '+SITE.slice(8,-1),540,1052,'400 26px '+B,'#6a5550','center');
  $('card').toBlob(b=>{if(key==cardKey)shot=b},'image/png')}
 const canShare=()=>{try{return matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}};
-$('img').textContent=canShare()?'画像つきで共有':'結果画像を保存';
-$('img').onclick=async()=>{if(!shot){$('cmsg').textContent='画像を準備中です。少し待ってから、もう一度押してください。';return}
- if(canShare()){try{await navigator.share({files:[new File([shot],'tokage.png',{type:'image/png'})],text:post()})}catch(e){if(e.name!='AbortError')$('cmsg').textContent='共有できませんでした。上の画像を長押しすると保存できます。'}return}
- const a=document.createElement('a');a.href=URL.createObjectURL(shot);a.download='tokage.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);$('cmsg').textContent='画像を保存しました。Xの投稿画面で添付できます。'};
+const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(shot);a.download='tokage.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+const WAIT='画像を準備中です。少し待ってから、もう一度押してください。',X_URL='https://x.com/intent/post?text=';
+/* スマホは共有メニューで画像と文を渡す。PCはXに画像を直接渡せないので、画像をコピーしてから投稿画面を開く(コピーできなければ保存) */
+$('xi').onclick=async()=>{const m=$('cmsg');if(!shot){m.textContent=WAIT;return}
+ if(canShare()){try{await navigator.share({files:[new File([shot],'tokage.png',{type:'image/png'})],text:post()})}catch(e){if(e.name!='AbortError')m.textContent='共有できませんでした。「画像を保存」してから、Xの投稿画面で付けてください。'}return}
+ let ok=true;try{await navigator.clipboard.write([new ClipboardItem({'image/png':shot})])}catch(e){ok=false;dl()}
+ const w=window.open(X_URL+encodeURIComponent(post()),'_blank');if(w)w.opener=null;
+ m.textContent=(ok?'画像をコピーしました。Xの投稿画面で貼り付けてください(Ctrl+V、MacはCommand+V)。':'画像を保存しました。Xの投稿画面で付けてください。')+(w?'':'投稿画面が開かないときは、ブラウザでポップアップを許可してください。')};
+$('img').onclick=()=>{if(!shot){$('cmsg').textContent=WAIT;return}dl();$('cmsg').textContent='画像を保存しました。Xの投稿画面で付けられます。'};
 function result(){card();$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&st.form.rank!=7;const rs=rows(),big=rs.length>=20;
  $('note').textContent=big?`集まった${rs.length}人の中での位置です。`:'目盛りは測定できる範囲を示します。平均や合格点ではありません。20人分のデータを取り込むと、集団の中での位置に変わります。';
  $('mine').innerHTML=T.map(t=>{const v=st.res[t.id],has=v!=null;let p=has?Math.max(3,pt(t,v)):0,x='';const lv=has?RK(pt(t,v)):'';if(has&&big){p=rs.filter(r=>(v-r[t.id])*t.dir>0).length/rs.length*100;const a=rs.map(r=>r[t.id]),m=mean(a),sd=Math.sqrt(mean(a.map(q=>(q-m)**2)));x=` 上位${Math.max(1,Math.round(100-p))}%`+(sd?`、偏差値${Math.round(50+10*(v-m)/sd*t.dir)}`:'')+`(中央値 ${t.f(med(a))})`}return`<div class="m"><div><span>${lv?`<em>${lv}</em>`:''}${t.n}</span><span>${has?t.f(v)+x:'未測定'}</span></div><div class="tr"><i style="width:${p}%"></i></div><div class="sub"><span>${esc(st.x[t.id]||'')}</span><button data-re="${t.id}" aria-label="${t.n}を${has?'もう一回測る':'測る'}">${has?'もう一回':'測る'}</button></div></div>`}).join('');
  const m=mine();$('code').textContent=m.o?enc(m.o):m.e;
- const all=T.every(t=>t.id in st.res);$('wc').disabled=!m.o;$('wc').checked=!!m.o&&!st.nocode;$('wcl').style.opacity=m.o?1:.55;
- $('pmsg').textContent=!all?'7つすべて測ると報告できます。':m.o?'Xの投稿画面が開きます。内容を確かめてから投稿してください。':'今は測定値だけを報告できます。上の申告を入力すると、結果コードも付けられます。';
- $('copy').disabled=!all;if(all)$('xp').href='https://x.com/intent/post?text='+encodeURIComponent(post());$('xp').hidden=!all;join()}
+ const all=T.every(t=>t.id in st.res);
+ $('pmsg').textContent=!all?'7つすべて測ると報告できます。':canShare()?'共有メニューが開くので、Xを選んでください。画像と文がまとめて入ります。':'画像をコピーして、Xの投稿画面を開きます。投稿画面で貼り付ける(Ctrl+V)と、画像が付きます。';
+ $('xi').disabled=!all;if(all)$('xp').href=X_URL+encodeURIComponent(post());$('xp').hidden=!all;join()}
 /* 調査への送信。APIは集計サーバー(worker/)の住所で、空なら送信の画面を出さない。押したときだけ送る */
 const API='https://tokage.kinoski.workers.dev';
 const call=async(path,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(API+path,{...o,signal:c.signal});return{s:r.status,b:await r.json()}}catch(e){return{s:0,b:{}}}finally{clearTimeout(t)}};
@@ -377,13 +381,11 @@ $('send').onclick=async()=>{const m=mine();if(!m.o)return;const code=enc(m.o);if
  $('send').disabled=true;$('smsg').textContent='送っています…';const r=await call('/send',{method:'POST',body:JSON.stringify({code,tok:st.tok})});if(r.s==200){st.sent=code;save()}join();$('smsg').textContent=r.s==200?'送りました。ご協力ありがとうございます。':WHY[r.s]||'送れませんでした。時間をおいて、もう一度押してください。'};
 let sf=0;$('forget').onclick=async()=>{const b=$('forget');if(!sf){sf=1;b.textContent='本当に消す';setTimeout(()=>{sf=0;b.textContent='送ったデータを消す'},4000);return}sf=0;b.textContent='送ったデータを消す';b.disabled=true;const r=await call('/forget',{method:'POST',body:JSON.stringify({id:st.id,tok:st.tok})});b.disabled=false;if(r.s==200){delete st.sent;save()}join();$('smsg').textContent=r.s==200?'送ったデータを消しました。':WHY[r.s]||'消せませんでした。時間をおいて、もう一度押してください。'};
 $('pull').onclick=async()=>{$('dmsg').textContent='読み込んでいます…';const r=await call('/codes',{headers:{Authorization:'Bearer '+$('akey').value.trim()}});if(r.s!=200){$('dmsg').textContent=r.s==401?'鍵が違います。':'読み込めませんでした。時間をおいて、もう一度押してください。';return}if(!r.b.codes.length){$('dmsg').textContent='まだデータがありません。';return}$('paste').value=r.b.codes.join('\n');$('add').onclick()};
-/* 投稿文: Xの上限は半角280字(全角は2字、URLは23字と数える) */
+/* 投稿文: 詳しい結果は画像に載るので、点数と判定だけの短い文にする */
 const SITE='https://kinoski-glitch.github.io/kakuge-talent/';
-const post=()=>{const{o}=mine(),j=judge(),s=T.map(t=>RK(pt(t,st.res[t.id]))+' '+t.n+' '+t.f(st.res[t.id]).replace(/\(.*\)|ばらつき |誤差 |正解 /g,''));return[`TOKAGE ${j.score}/990点 ${j.rank}ランク`,`${j.kind} ${j.word}`,...s,...(o&&!st.nocode?[enc(o)]:[]),'#格ゲー才能測定',SITE].join('\n')};
-$('wc').onchange=()=>{st.nocode=!$('wc').checked;save();result()};
+const post=()=>{const j=judge();return[`TOKAGE ${j.score}/990点 ${j.rank}ランク`,`${j.kind} ${j.word}`,'#格ゲー才能測定',SITE].join('\n')};
 $('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=T.findIndex(t=>t.id==b.dataset.re);panel();location.hash='measure';brief()};
 const cp=async(s,el,ok)=>{try{await navigator.clipboard.writeText(s);el.textContent=ok}catch(e){el.textContent='コピーできませんでした。文字を選択してコピーしてください。'}};
-$('copy').onclick=()=>cp(post(),$('cmsg'),'コピーしました。');
 let sure=0;$('again').onclick=()=>{if(!sure){sure=1;$('again').textContent='本当に消して測り直す';setTimeout(()=>{sure=0;$('again').textContent='全部測り直す'},4000);return}sure=0;$('again').textContent='全部測り直す';const m=mine();if(m.o){const c=enc(m.o);if(!st.codes.includes(c))st.codes.push(c)}st.round++;st.res={};st.x={};st.h={};cur=0;save();panel();location.hash='measure'};
 
 /* 統計 */
