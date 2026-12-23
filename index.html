@@ -325,7 +325,7 @@ function mine(){const f=st.form,n=T.filter(t=>!(t.id in st.res)).map(t=>t.n);if(
  const bad=[['rank','ランク'],...(f.rank==7?[['mr','MR']]:[]),['hours','プレイ時間'],['years','格ゲー歴'],['age','年代'],['grit','練習の質問']].filter(([k])=>f[k]==null||f[k]===''||!(+f[k]>=0)||+f[k]>(LIM[k]||99)||(k=='mr'&&+f.mr<1));if(bad.length)return{e:'入力を確認してください:'+bad.map(x=>x[1]).join('、')};
  const o={id:st.id,round:st.round,day:Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5),dev:st.dev,hz:st.hz};FF.forEach(k=>o[k]=Math.round(+f[k]||0));if(o.rank!=7)o.mr=0;T.forEach(t=>o[t.id]=st.res[t.id]);return{o}}
 /* 総合判定: 目盛り(lo〜hi)を0〜100点とみなした暫定基準。集団との比較ではない */
-const pt=(t,v)=>Math.max(0,Math.min(100,(v-t.lo)/(t.hi-t.lo)*100)),RK=p=>p>=85?'S':p>=70?'A':p>=50?'B':p>=30?'C':'D';
+const pt=(t,v)=>Math.max(0,Math.min(100,(v-t.lo)/(t.hi-t.lo)*100)),RK=p=>p>=85?'S':p>=75?'A':p>=60?'B':p>=40?'C':'D';
 const WORD={S:'才能アリ!!',A:'才能アリ!',B:'素質アリ!',C:'のびしろアリ!',D:'のびしろ無限大!'};
 const KIND={
 react:['電光石火型','見えた瞬間に体が動くタイプ。','相手の動きが見えてから押すまでを、もう一歩縮めたいところ。'],
