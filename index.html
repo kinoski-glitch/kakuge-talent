@@ -353,23 +353,25 @@ async function card(){const j=judge();$('cardbox').hidden=$('img').hidden=!j;if(
  T.forEach((t,i)=>{const[x,y]=P(i,1.15),q=Math.cos(A(i)),al=Math.abs(q)<.1?'center':q>0?'left':'right',k=RK(j.ps[i]);c.font='700 38px '+B;const n=c.measureText(t.n+' ').width;c.font='400 42px '+D;const kw=c.measureText(k).width,x0=al=='left'?x:al=='right'?x-n-kw:x-(n+kw)/2;X(t.n,x0,y+12,'700 38px '+B,'#1d1412');X(k,x0+n,y+12,'400 42px '+D,'#d62e17')});
  X('暫定基準によるお楽しみの判定  '+SITE.slice(8,-1),540,1052,'400 26px '+B,'#6a5550','center');
  $('card').toBlob(b=>{if(key==cardKey)shot=b},'image/png')}
-const canShare=()=>{try{return matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}};
-const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(shot);a.download='tokage.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+/* Androidの共有メニューは、XのDMに渡ってしまうことがあるので使わない */
+const ANDROID=/Android/i.test(navigator.userAgent);
+const canShare=()=>{try{return !ANDROID&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}};
+const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(shot);a.download=`tokage-${Date.now().toString(36)}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
 const WAIT='画像を準備中です。少し待ってから、もう一度押してください。',X_URL='https://x.com/intent/post?text=';
 const openX=()=>{const w=window.open(X_URL+encodeURIComponent(post()),'_blank');if(w)w.opener=null;return w?'':'投稿画面が開かないときは、ブラウザでポップアップを許可してください。'};
-/* スマホは共有メニューで画像と文を渡す。PCはXに画像を直接渡せないので、画像をコピーしてから投稿画面を開く。どこかで失敗しても、画像を保存して投稿画面は必ず開く */
+/* iPhoneは共有メニューで画像と文を渡す。PCとAndroidはXに画像を直接渡せないので、PCはコピー、Androidは保存してから投稿画面を開く。どこかで失敗しても、画像を保存して投稿画面は必ず開く */
 $('xi').onclick=async()=>{const m=$('cmsg');if(!shot){m.textContent=WAIT;return}
  if(canShare()){try{await navigator.share({files:[new File([shot],'tokage.png',{type:'image/png'})],text:post()});return}catch(e){if(e.name=='AbortError')return}dl();m.textContent='画像を保存しました。Xの投稿画面で付けてください。'+openX();return}
  /* コピーの許可待ちなどで返事がないときは、1秒で見切る */
- let ok=false;try{ok=await Promise.race([navigator.clipboard.write([new ClipboardItem({'image/png':shot})]).then(()=>true),new Promise(r=>setTimeout(r,1000,false))])}catch(e){}
- if(!ok)dl();m.textContent=(ok?'画像をコピーしました。Xの投稿画面で貼り付けてください(Ctrl+V、MacはCommand+V)。':'画像を保存しました。Xの投稿画面で付けてください。')+openX()};
+ let ok=false;if(!ANDROID)try{ok=await Promise.race([navigator.clipboard.write([new ClipboardItem({'image/png':shot})]).then(()=>true),new Promise(r=>setTimeout(r,1000,false))])}catch(e){}
+ if(!ok)dl();m.textContent=(ok?'画像をコピーしました。Xの投稿画面で貼り付けてください(Ctrl+V、MacはCommand+V)。':'画像を保存しました。Xの投稿画面で、画像のボタンから選んでください。')+openX()};
 $('img').onclick=()=>{if(!shot){$('cmsg').textContent=WAIT;return}dl();$('cmsg').textContent='画像を保存しました。Xの投稿画面で付けられます。'};
 function result(){card();$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&st.form.rank!=7;const rs=rows(),big=rs.length>=20;
  $('note').textContent=big?`集まった${rs.length}人の中での位置です。`:'目盛りは測定できる範囲を示します。平均や合格点ではありません。20人分のデータを取り込むと、集団の中での位置に変わります。';
  $('mine').innerHTML=T.map(t=>{const v=st.res[t.id],has=v!=null;let p=has?Math.max(3,pt(t,v)):0,x='';const lv=has?RK(pt(t,v)):'';if(has&&big){p=rs.filter(r=>(v-r[t.id])*t.dir>0).length/rs.length*100;const a=rs.map(r=>r[t.id]),m=mean(a),sd=Math.sqrt(mean(a.map(q=>(q-m)**2)));x=` 上位${Math.max(1,Math.round(100-p))}%`+(sd?`、偏差値${Math.round(50+10*(v-m)/sd*t.dir)}`:'')+`(中央値 ${t.f(med(a))})`}return`<div class="m"><div><span>${lv?`<em>${lv}</em>`:''}${t.n}</span><span>${has?t.f(v)+x:'未測定'}</span></div><div class="tr"><i style="width:${p}%"></i></div><div class="sub"><span>${esc(st.x[t.id]||'')}</span><button data-re="${t.id}" aria-label="${t.n}を${has?'もう一回測る':'測る'}">${has?'もう一回':'測る'}</button></div></div>`}).join('');
  const m=mine();$('code').textContent=m.o?enc(m.o):m.e;
  const all=T.every(t=>t.id in st.res);
- $('pmsg').textContent=!all?'7つすべて測ると報告できます。':canShare()?'共有メニューが開くので、Xを選んでください。画像と文がまとめて入ります。':'画像をコピーして、Xの投稿画面を開きます。投稿画面で貼り付ける(Ctrl+V)と、画像が付きます。';
+ $('pmsg').textContent=!all?'7つすべて測ると報告できます。':canShare()?'共有メニューが開くので、Xを選んでください。画像と文がまとめて入ります。':ANDROID?'画像を保存して、Xの投稿画面を開きます。投稿画面の画像のボタンを押すと、保存した画像が最初のほうに出ます。':'画像をコピーして、Xの投稿画面を開きます。投稿画面で貼り付ける(Ctrl+V)と、画像が付きます。';
  $('xi').disabled=!all;join()}
 /* 調査への送信。APIは集計サーバー(worker/)の住所で、空なら送信の画面を出さない。押したときだけ送る */
 const API='https://tokage.kinoski.workers.dev';
