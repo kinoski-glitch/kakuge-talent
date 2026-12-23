@@ -20,7 +20,7 @@ button{font-family:inherit;font-weight:700;font-size:16px;line-height:1.3;min-he
 button.go{background:var(--red);border-color:var(--red);color:#fff}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,select,textarea{font-family:inherit;font-size:16px;line-height:1.4;width:100%;min-height:46px;padding:8px 10px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
-a.go{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border-radius:4px;background:var(--red);color:#fff;text-decoration:none}a.ln{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);text-decoration:none}.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
+a.go{display:inline-flex;align-items:center;font-weight:700;line-height:1.3;min-height:46px;padding:8px 18px;border-radius:4px;background:var(--red);color:#fff;text-decoration:none}.sub{color:var(--sub);font-size:14px}[hidden]{display:none!important}a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
@@ -77,7 +77,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <div id="join" hidden><h3>調査に参加</h3><p class="sub">測定値と、上で入力した年代、ランク、MR、プレイ時間など、結果コードの中身を作者に送ります。名前やXのアカウントは送りません。公開するのは集計結果だけです。ただし、結果コードを自分でXに投稿すると、その内容は誰でも読めます。</p>
 <div class="row"><button class="go" id="send">調査に送る</button><button id="forget" hidden>送ったデータを消す</button></div><p class="sub" id="smsg" role="status"></p></div>
 <h3>納得いったら報告</h3><p class="sub" id="pmsg"></p>
-<div class="row"><button class="go" id="xi">画像付きでXに投稿</button><button id="img">画像を保存</button><a id="xp" class="ln" target="_blank" rel="noopener">文だけで投稿</a><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
+<div class="row"><button class="go" id="xi">画像付きでXに投稿</button><button id="img">画像を保存</button><button id="again">全部測り直す</button></div><p class="sub" id="cmsg" role="status"></p></div>
 </div></section>
 
 <style>
@@ -369,7 +369,7 @@ function result(){card();$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&
  const m=mine();$('code').textContent=m.o?enc(m.o):m.e;
  const all=T.every(t=>t.id in st.res);
  $('pmsg').textContent=!all?'7つすべて測ると報告できます。':canShare()?'共有メニューが開くので、Xを選んでください。画像と文がまとめて入ります。':'画像をコピーして、Xの投稿画面を開きます。投稿画面で貼り付ける(Ctrl+V)と、画像が付きます。';
- $('xi').disabled=!all;if(all)$('xp').href=X_URL+encodeURIComponent(post());$('xp').hidden=!all;join()}
+ $('xi').disabled=!all;join()}
 /* 調査への送信。APIは集計サーバー(worker/)の住所で、空なら送信の画面を出さない。押したときだけ送る */
 const API='https://tokage.kinoski.workers.dev';
 const call=async(path,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(API+path,{...o,signal:c.signal});return{s:r.status,b:await r.json()}}catch(e){return{s:0,b:{}}}finally{clearTimeout(t)}};
