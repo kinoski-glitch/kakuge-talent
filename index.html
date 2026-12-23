@@ -356,12 +356,13 @@ async function card(){const j=judge();$('cardbox').hidden=$('img').hidden=!j;if(
 const canShare=()=>{try{return matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}};
 const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(shot);a.download='tokage.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
 const WAIT='画像を準備中です。少し待ってから、もう一度押してください。',X_URL='https://x.com/intent/post?text=';
-/* スマホは共有メニューで画像と文を渡す。PCはXに画像を直接渡せないので、画像をコピーしてから投稿画面を開く(コピーできなければ保存) */
+const openX=()=>{const w=window.open(X_URL+encodeURIComponent(post()),'_blank');if(w)w.opener=null;return w?'':'投稿画面が開かないときは、ブラウザでポップアップを許可してください。'};
+/* スマホは共有メニューで画像と文を渡す。PCはXに画像を直接渡せないので、画像をコピーしてから投稿画面を開く。どこかで失敗しても、画像を保存して投稿画面は必ず開く */
 $('xi').onclick=async()=>{const m=$('cmsg');if(!shot){m.textContent=WAIT;return}
- if(canShare()){try{await navigator.share({files:[new File([shot],'tokage.png',{type:'image/png'})],text:post()})}catch(e){if(e.name!='AbortError')m.textContent='共有できませんでした。「画像を保存」してから、Xの投稿画面で付けてください。'}return}
- let ok=true;try{await navigator.clipboard.write([new ClipboardItem({'image/png':shot})])}catch(e){ok=false;dl()}
- const w=window.open(X_URL+encodeURIComponent(post()),'_blank');if(w)w.opener=null;
- m.textContent=(ok?'画像をコピーしました。Xの投稿画面で貼り付けてください(Ctrl+V、MacはCommand+V)。':'画像を保存しました。Xの投稿画面で付けてください。')+(w?'':'投稿画面が開かないときは、ブラウザでポップアップを許可してください。')};
+ if(canShare()){try{await navigator.share({files:[new File([shot],'tokage.png',{type:'image/png'})],text:post()});return}catch(e){if(e.name=='AbortError')return}dl();m.textContent='画像を保存しました。Xの投稿画面で付けてください。'+openX();return}
+ /* コピーの許可待ちなどで返事がないときは、1秒で見切る */
+ let ok=false;try{ok=await Promise.race([navigator.clipboard.write([new ClipboardItem({'image/png':shot})]).then(()=>true),new Promise(r=>setTimeout(r,1000,false))])}catch(e){}
+ if(!ok)dl();m.textContent=(ok?'画像をコピーしました。Xの投稿画面で貼り付けてください(Ctrl+V、MacはCommand+V)。':'画像を保存しました。Xの投稿画面で付けてください。')+openX()};
 $('img').onclick=()=>{if(!shot){$('cmsg').textContent=WAIT;return}dl();$('cmsg').textContent='画像を保存しました。Xの投稿画面で付けられます。'};
 function result(){card();$('mrw').hidden=st.form.rank!=null&&st.form.rank!==''&&st.form.rank!=7;const rs=rows(),big=rs.length>=20;
  $('note').textContent=big?`集まった${rs.length}人の中での位置です。`:'目盛りは測定できる範囲を示します。平均や合格点ではありません。20人分のデータを取り込むと、集団の中での位置に変わります。';
