@@ -98,7 +98,7 @@ nav a[aria-current]{background:var(--bg);color:var(--ink)}
 <div><h3 style="margin-top:0" id="sct"></h3><svg id="sc" role="img" aria-label="散布図"></svg></div></div>
 <h3>強さの個人差は何で説明できるか</h3><div id="split"></div><div class="k" id="splitk"></div><p class="sub" id="splitn" style="margin-top:8px"></p></div>
 <h3>結果コードを集める</h3><p>集まった投稿文をまとめて貼ると、コードだけを拾って取り込みます。同じ人の重複は最初の測定だけを使います。</p>
-<label class="sub" for="paste">投稿文またはコード</label><textarea id="paste" rows="4" placeholder="KG6-…"></textarea>
+<label class="sub" for="paste">投稿文またはコード</label><textarea id="paste" rows="4" placeholder="KG7-…"></textarea>
 <div class="row" style="margin-top:10px"><button class="go" id="add">取り込む</button><button id="csv">CSVをコピー</button><button id="dem">架空データで画面を試す</button><button id="clr">集めたデータを消す</button></div><p class="sub" id="dmsg" role="status"></p>
 <details id="adm" hidden><summary>集計者用</summary><label class="sub" for="akey">集計者の鍵</label><input id="akey" type="password" autocomplete="off"><div class="row" style="margin-top:10px"><button id="pull">送られたデータを読み込む</button></div></details>
 </div></section>
@@ -129,8 +129,8 @@ const F=v=>`${Math.round(v)}ms(${(v/16.667).toFixed(1)}F)`;
 
 /* 測定の定義: lo=目盛りの左端 hi=右端 dir=-1なら小さいほど良い */
 const T=[
-{id:'react',pr:2,nb:8,n:'反応',lo:375,hi:140,dir:-1,f:F,btn:['押す'],how:["頭の上に「YOU」と出る、赤いほうがあなたです。","青い相手が、赤く光って突っ込んできたら、すぐに押してください。", "光る前に押すと、やり直しになります。", "最初の2回は練習で、点数には入りません。「ここから本番」の合図のあとが、本番の8回です。"],hyp:'単純な反応の速さ。差がつくとしても入口までで、上位帯では効かないかもしれません。',run:tReact},
-{id:'confirm',pr:3,nb:16,n:'ヒット確認',lo:560,hi:220,dir:-1,f:F,btn:['攻撃'],how:["ボタンを押すと、あなたが攻撃します。好きなときに押してください。", "攻撃が当たって、相手がのけぞったら、すぐにもう一度押して追撃してください。", "ガードされたら、もう押さずに我慢してください。結果が出る前の連打は、やり直しになります。", "最初の3回は練習で、点数には入りません。「ここから本番」の合図のあとが、本番の16回です。"],hyp:'攻撃の結果を見てから、続けるか止めるかを決める力。値は正確さで割った、追撃までの時間です。',run:tConfirm},
+{id:'react',pr:2,nb:8,n:'反応',lo:375,hi:140,dir:-1,f:F,btn:['押す'],how:["頭の上に「YOU」と出る、赤いほうがあなたです。","青い相手が、赤く光って突っ込んできたら、すぐに押してください。", "来るまでの時間は、毎回ばらばらです。光る前に押すと、やり直しになります。", "最初の2回は練習で、点数には入りません。「ここから本番」の合図のあとが、本番の8回です。"],hyp:'単純な反応の速さ。差がつくとしても入口までで、上位帯では効かないかもしれません。',run:tReact},
+{id:'confirm',pr:3,nb:16,n:'ヒット確認',lo:533,hi:200,dir:-1,f:F,btn:['攻撃'],how:["ボタンを押すと、あなたが攻撃します。好きなときに押してください。", "攻撃が当たって、相手がのけぞったら、すぐにもう一度押して追撃してください。制限時間は0.5秒です。", "ガードされたら、もう押さずに我慢してください。結果が出る前の連打は、やり直しになります。", "最初の3回は練習で、点数には入りません。「ここから本番」の合図のあとが、本番の16回です。"],hyp:'攻撃の結果を見てから、続けるか止めるかを決める力。値は正確さで割った、追撃までの時間です。',run:tConfirm},
 {id:'split',pr:4,nb:20,n:'意識配分',lo:950,hi:350,dir:-1,f:F,btn:['ガード','下段ガード','対空'],keys:[['ArrowLeft','KeyA'],['ArrowDown','KeyS'],['ArrowRight','KeyD']],kl:['← A','↓ S','→ D'],how:["相手が3種類の行動をします。見えたらすぐに、合うボタンを押してください。早いほど、間違えないほど、良い結果になります。","飛んできたら、右の「対空」。足元に滑り込んできたら、真ん中の「下段ガード」です。", "たまに、赤く光る突進が来ます。そのときは、左の「ガード」です。", "最初の4回は練習で、点数には入りません。「ここから本番」の合図のあとが、本番の20回です。"],hyp:'複数の行動に備えながら、まれな突進にも対応する力。値は、突進とそれ以外への反応時間の平均を、正確さで割ったものです。',run:tSplit},
 {id:'timing',pr:2,nb:10,n:'目押し',lo:60,hi:5,dir:-1,f:v=>`ばらつき ${v.toFixed(1)}ms`,btn:['押す'],how:["黒い線が、右へ動いていきます。", "赤いマスの真ん中に重なる瞬間に、押してください。線は止まらず、押した位置に印が付きます。", "線の速さは毎回変わります。", "最初の2回は練習で、点数には入りません。「ここから本番」の合図のあとが、本番の10回です。"],hyp:'同じタイミングで押し続ける安定性。ばらつきを見るので、機器の一定の遅れは影響しません。',run:tTiming},
 {id:'range',pr:0,nb:16,n:'間合い',lo:20,hi:2,dir:-1,f:v=>`誤差 ${v.toFixed(1)}%`,btn:['届く','届かない'],keys:[['KeyY'],['KeyN']],kl:['Y','N'],how:["最初に、蹴りの長さが出ます。よく見て覚えてください。", "次に柱が立ちます。その蹴りが柱に届くかどうかを答えてください。", "制限時間は0.7秒です。遅れると不正解になるので、迷ったら直感で押してください。", "練習はありません。最初から本番で、16回です。"],hyp:'距離を一瞬で見切る力。技の長さの何%まで見分けられるかです。',run:tRange},
@@ -145,7 +145,8 @@ if(st.v==2){/* KG3: 反応と間合い以外の内容が変わった */for(const
 if(st.v==3){/* KG4: 意識配分のキーと間合いの長さが変わった */for(const k of['split','range'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=4}
 if(st.v==4){/* KG5: 読みで癖の変わり目を知らせるようにした */for(const o of[st.res,st.x,st.h])if(o)delete o.read;st.codes=[];st.v=5}
 if(st.v==5){/* KG6: 読みの癖の出し方、目押しの幅、意識配分の突進の動きを変えた */for(const k of['read','timing','split'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=6}
-if(st.v!=6){st.res={};st.x={};st.codes=[];st.v=6}
+if(st.v==6){/* KG7: 反応の待ち時間と、ヒット確認の制限時間を変えた */for(const k of['react','confirm'])for(const o of[st.res,st.x,st.h])if(o)delete o[k];st.codes=[];st.v=7}
+if(st.v!=7){st.res={};st.x={};st.codes=[];st.v=7}
 /* 一時期だけ分けていたレバーレス(5)は、アケコン(4)にまとめる */if(st.ctl==5)st.ctl=4;if(st.dev==5)st.dev=4;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};save();
 
@@ -203,7 +204,8 @@ async function phase(real){const k=real?'real':'prac';if(phs==k)return;phs=k;con
  await pause(2000);while(!end&&performance.now()<t0+4500)await pause(100);hush();
  b.textContent=real?'本番':'練習中(点数に入りません)';b.className=k;b.hidden=false;you=true;if(real)await pause(300)}
 
-async function tReact(){const a=[];for(let i=0;i<10;){const pr=i<2;await phase(!pr);you=pr;let t0=await show(idle(pr?`練習 ${i+1} / 2`:`${i-1} / 8`));if(await press(t0+rnd(1200,3200))){se('ng');await show(idle('早すぎます','光ってから押してください'));await pause(900);continue}
+/* 待ち時間は1〜5.6秒。短めが多く、たまに長い(残り時間が読めないように、指数分布で選ぶ)。本番の8回は、分布を8つに分けて1回ずつ選び、順番を混ぜるので、人による当たり外れが小さい */
+async function tReact(){const wq=u=>1000-1300*Math.log(1-.97*u),wt=[...shuf([0,1]).map(j=>wq((j+Math.random())/2)),...shuf([0,1,2,3,4,5,6,7]).map(j=>wq((j+Math.random())/8))],a=[];for(let i=0;i<10;){const pr=i<2;await phase(!pr);you=pr;let t0=await show(idle(pr?`練習 ${i+1} / 2`:`${i-1} / 8`));if(await press(t0+wt[i])){wt[i]=wq(Math.random());se('ng');await show(idle('早すぎます','光ってから押してください'));await pause(900);continue}
  t0=await show(rush());const r=await press(t0+1000),d=r?r.t-t0:1000;se(r&&d>=100?'hit':'ng');if(d<100){await show(idle('早すぎます'));await pause(800);continue}
  if(!pr)a.push(d);i++;await show(rush(r?F(d):'反応なし'));await pause(650)}return{v:med(a)}}
 
@@ -211,7 +213,7 @@ async function tConfirm(){const seq=[1,0,1,...shuf([...Array(10).fill(1),...Arra
  for(let i=0;i<seq.length;){const pr=i<3,hit=seq[i],no=pr?`練習 ${i+1} / 3`:`${i-2} / 16`;await phase(!pr);you=pr;let t0=await show(idle(no,'押して攻撃'));while(!await press(t0+=20000));
  se('swing');t0=await show(()=>{room();man(ox(),-1,'idle',C.op);man(mx()+8*S,1,'wind',C.me);say(no)});if(await press(t0+rnd(250,500))){se('ng');await show(idle('早すぎます','当たったのを見てから、もう一度押してください'));await pause(1100);continue}
  const sc=m=>()=>{room();man(ox(),-1,hit?'hit':'guard',C.op);man(mx()+18*S,1,'rush',C.me);const x=ox()-22*S,y=H*.42;if(hit)burst(x,y,22*S,C.red,8);else{g.strokeStyle=C.guard;g.lineWidth=6*S;g.beginPath();g.arc(x+18*S,y,30*S,Math.PI*.6,Math.PI*1.4);g.stroke()}say(m)};
- t0=await show(sc());const r=await press(t0+700),d=r?r.t-t0:0,fast=r&&d<100;if(!pr){if(hit&&r&&!fast){ok1++;h.push(d)}if(!hit&&r)fa++}i++;se(hit?(r&&!fast?'hit':'ng'):(r?'ng':'guard'));await show(sc(fast?'早すぎます':hit?(r?F(d):'ヒットでした'):(r?'ガードでした':'よく止めた')));await pause(650)}
+ t0=await show(sc());const r=await press(t0+500)/* 追撃の制限0.5秒 */,d=r?r.t-t0:0,fast=r&&d<100;if(!pr){if(hit&&r&&!fast){ok1++;h.push(d)}if(!hit&&r)fa++}i++;se(hit?(r&&!fast?'hit':'ng'):(r?'ng':'guard'));await show(sc(fast?'早すぎます':hit?(r?F(d):'遅い。ヒットでした'):(r?'ガードでした':'よく止めた')));await pause(650)}
  const acc=(ok1/10+1-fa/6)/2;return{v:h.length>4&&acc>.3?Math.min(1500,med(h)/acc):1500,x:`${h.length?`実際の反応 ${F(med(h))}、`:''}追撃 ${ok1}/10回、ガード時の誤反応 ${fa}/6回`}}
 
 async function tSplit(){const seq=[2,1,0,2],main=shuf([...Array(7).fill(1),...Array(7).fill(2)]),slots=new Set();for(let b=0;b<6;b++)slots.add(1+b*3+(Math.random()*3|0));for(let i=0;i<20;i++)seq.push(slots.has(i)?0:main.pop());
@@ -329,8 +331,8 @@ const FF=['rank','mr','hours','years','age','ctrl','grit'];FF.forEach(k=>{if(st.
 $('form').onsubmit=e=>e.preventDefault();$('form').oninput=()=>{FF.forEach(k=>st.form[k]=$(k).value);save();result()};
 const LIM={mr:4000,hours:60000,years:45};
 const chk=a=>a.reduce((s,x)=>(s*31+x+7)%46649,1);
-const enc=o=>{const a=[o.id,o.round,o.day,o.rank,o.mr,o.hours,o.years,o.age,o.ctrl,o.grit,o.dev,o.hz,...T.map(t=>Math.round(o[t.id]*10)+1000)];return'KG6-'+[...a,chk(a)].map(x=>x.toString(36)).join('-')};
-const dec=s=>{const a=s.toLowerCase().split('-').slice(1).map(x=>parseInt(x,36));if(!/^kg6-/i.test(s)||a.length!=20||a.some(isNaN)||chk(a.slice(0,19))!=a[19])return null;const o={};['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz'].forEach((k,i)=>o[k]=a[i]);T.forEach((t,i)=>o[t.id]=(a[12+i]-1000)/10);if(o.dev==5)o.dev=4;return o.rank<8&&o.mr<=4000&&o.hours<=60000&&o.years<=45&&o.age<5&&o.grit<5&&o.dev<5&&T.every(t=>o[t.id]>=-100&&o[t.id]<=3000)?o:null};
+const enc=o=>{const a=[o.id,o.round,o.day,o.rank,o.mr,o.hours,o.years,o.age,o.ctrl,o.grit,o.dev,o.hz,...T.map(t=>Math.round(o[t.id]*10)+1000)];return'KG7-'+[...a,chk(a)].map(x=>x.toString(36)).join('-')};
+const dec=s=>{const a=s.toLowerCase().split('-').slice(1).map(x=>parseInt(x,36));if(!/^kg7-/i.test(s)||a.length!=20||a.some(isNaN)||chk(a.slice(0,19))!=a[19])return null;const o={};['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz'].forEach((k,i)=>o[k]=a[i]);T.forEach((t,i)=>o[t.id]=(a[12+i]-1000)/10);if(o.dev==5)o.dev=4;return o.rank<8&&o.mr<=4000&&o.hours<=60000&&o.years<=45&&o.age<5&&o.grit<5&&o.dev<5&&T.every(t=>o[t.id]>=-100&&o[t.id]<=3000)?o:null};
 function mine(){const f=st.form,n=T.filter(t=>!(t.id in st.res)).map(t=>t.n);if(n.length)return{e:'未測定:'+n.join('、')};
  const bad=[['rank','ランク'],...(f.rank==7?[['mr','MR']]:[]),['hours','プレイ時間'],['years','格ゲー歴'],['age','年代'],['grit','練習の質問']].filter(([k])=>f[k]==null||f[k]===''||!(+f[k]>=0)||+f[k]>(LIM[k]||99)||(k=='mr'&&+f.mr<1));if(bad.length)return{e:'入力を確認してください:'+bad.map(x=>x[1]).join('、')};
  const o={id:st.id,round:st.round,day:Math.floor((Date.now()-Date.UTC(2026,0,1))/864e5),dev:st.dev,hz:st.hz};FF.forEach(k=>o[k]=Math.round(+f[k]||0));if(o.rank!=7)o.mr=0;T.forEach(t=>o[t.id]=st.res[t.id]);return{o}}
@@ -425,7 +427,7 @@ function draw(){const s=$('sc'),w=s.clientWidth,h=320;if(!w||!pts.length)return;
  s.innerHTML=`<path d="M50 24V${h-34}H${w-10}" fill="none" stroke="var(--line)"/><text x="0" y="14">${yl}</text><text x="44" y="${h-36}" text-anchor="end">${Math.round(c)}</text><text x="44" y="34" text-anchor="end">${Math.round(d)}</text><text x="50" y="${h-12}">苦手</text><text x="${w-10}" y="${h-12}" text-anchor="end">得意</text>`+pts.map(p=>`<circle cx="${fx(p[0]).toFixed(1)}" cy="${fy(p[1]).toFixed(1)}" r="4.5" fill="var(--blue)" fill-opacity=".55"/>`).join('')+`<clipPath id="cl"><rect x="50" y="24" width="${w-60}" height="${h-58}"/></clipPath><line clip-path="url(#cl)" x1="${fx(a)}" y1="${fy(my+k*(a-mxx))}" x2="${fx(b)}" y2="${fy(my+k*(b-mxx))}" stroke="var(--red)" stroke-width="3"/>`}
 const ro=new ResizeObserver(draw);ro.observe($('sc'));
 $('fc').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.t;data();$('fc').querySelector(`[data-t=${sel}]`).focus({preventScroll:true})}};['flt','fdev','kind'].forEach(i=>$(i).onchange=data);
-$('add').onclick=()=>{const v2=($('paste').value.match(/KG[2-5](?:-[0-9a-z]+){20}/gi)||[]).length,c=$('paste').value.match(/KG6(?:-[0-9a-z]+){20}/gi)||[];let ok=0,ng=0,du=0;c.forEach(x=>{x='KG6'+x.slice(3).toLowerCase();if(!dec(x))ng++;else if(st.codes.includes(x))du++;else{st.codes.push(x);ok++}});save();if(ok)$('paste').value='';$('dmsg').textContent=c.length?`${ok}件を取り込みました。${du?`重複${du}件。`:''}${ng?`読めないコード${ng}件。`:''}`:'コードが見つかりません。「KG6-」で始まる文字列を貼ってください。';if(v2)$('dmsg').textContent+=`古い版のコード${v2}件は、測定の内容が違うため取り込みません。`;demo=null;data()};
+$('add').onclick=()=>{const v2=($('paste').value.match(/KG[2-6](?:-[0-9a-z]+){20}/gi)||[]).length,c=$('paste').value.match(/KG7(?:-[0-9a-z]+){20}/gi)||[];let ok=0,ng=0,du=0;c.forEach(x=>{x='KG7'+x.slice(3).toLowerCase();if(!dec(x))ng++;else if(st.codes.includes(x))du++;else{st.codes.push(x);ok++}});save();if(ok)$('paste').value='';$('dmsg').textContent=c.length?`${ok}件を取り込みました。${du?`重複${du}件。`:''}${ng?`読めないコード${ng}件。`:''}`:'コードが見つかりません。「KG7-」で始まる文字列を貼ってください。';if(v2)$('dmsg').textContent+=`古い版のコード${v2}件は、測定の内容が違うため取り込みません。`;demo=null;data()};
 $('dem').onclick=()=>{demo=demo?null:mk();$('dmsg').textContent='';if(demo&&rows().length>=10){demo=null;$('dmsg').textContent='実データが10人以上あるため、架空データは表示しません。'}data();if(demo)$('dh').scrollIntoView()};
 $('csv').onclick=()=>{const k=['id','round','day','rank','mr','hours','years','age','ctrl','grit','dev','hz',...T.map(t=>t.id)],a=rows();if(!a.length){$('dmsg').textContent='まだデータがありません。';return}cp([k.join(),...a.map(o=>k.map(x=>o[x]).join())].join('\n'),$('dmsg'),`${a.length}人分をコピーしました。`)};
 let sc2=0;$('clr').onclick=()=>{if(!sc2){sc2=1;$('clr').textContent='本当に消す';setTimeout(()=>{sc2=0;$('clr').textContent='集めたデータを消す'},4000);return}sc2=0;$('clr').textContent='集めたデータを消す';st.codes=[];save();$('dmsg').textContent='消しました。';data()};

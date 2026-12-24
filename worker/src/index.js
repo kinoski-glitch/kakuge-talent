@@ -3,7 +3,7 @@
  POST /forget {id, tok}    その端末から送ったデータをすべて消す
  GET  /codes               集計者だけ。Authorization: Bearer <ADMIN_KEY>
  tokは端末が作る乱数。ハッシュだけを保存し、他人による上書きと削除を防ぐ。IPアドレスは保存しない */
-const VER = 'KG6', DAILY = 2000;
+const VER = 'KG7', DAILY = 2000;
 const chk = a => a.reduce((s, x) => (s * 31 + x + 7) % 46649, 1);
 
 /* index.htmlのdecと同じ確認に、日付と回数の範囲を加えたもの */
