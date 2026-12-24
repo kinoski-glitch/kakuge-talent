@@ -8,7 +8,7 @@
 - `index.html` 1ファイルで完結(ビルド不要、依存はGoogle Fontsのみ)。HTTPサーバーなしでも開ける。
 - `ogp2.png`(1200×630)は、Xなどでリンクを貼ったときに出る画像。アプリ本体では使わない。Xは画像をしばらく覚えているので、差し替えるときはファイル名を変える。
 - データは端末のlocalStorage(キー `kgt1`)に保存。
-- 集計サーバーは`worker/`(Cloudflare Workers+D1)。GitHub連携で、`main`へのpushのたびに配置される(ルートディレクトリは`worker`)。住所は https://tokage.kinoski.workers.dev 。画面側の`API`を空にすると、送信の画面を出さない。
+- 集計サーバーは`worker/`(Cloudflare Workers+D1)。GitHub連携で、`main`へのpushのたびに配置される(ルートディレクトリは`worker`)。住所は https://tokage.kinoski.workers.dev 。画面側の`API`を空にすると、送信の画面を出さない。版(`VER`)を変えて公開したら、実際に送信できるかまで確かめる。サーバーだけ古いままなら、Cloudflareのtokageの「設定」→「ビルド」でGitHubとの接続が切れていないか見る(つなぎ直した後は、次の`main`へのpushで配置が始まる)。
 - 送るのは、本人が「調査に参加」を押したときだけ。送る中身は結果コードと端末ごとの乱数(`st.tok`、サーバーはハッシュだけを保存)。乱数が一致しない上書きと削除は断る。集計者は、Cloudflareの秘密の値`ADMIN_KEY`(16文字以上)を「相関」タブの「集計者用」に入れて読み込む。鍵はリポジトリに書かない。
 - 公開先: https://kinoski-glitch.github.io/kakuge-talent/ (GitHub Pages、`main`のルート)。
 - 結果コード(`KG7-`)を「相関」タブに貼って取り込むこともできる。
